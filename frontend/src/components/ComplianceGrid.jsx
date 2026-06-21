@@ -10,7 +10,6 @@ import {
   ScrollText,
   Cpu,
 } from "lucide-react";
-import AmbientField from "@/components/AmbientField";
 import { VizPanel } from "@/components/SectionVisuals";
 
 /**
@@ -76,12 +75,7 @@ const ComplianceGrid = () => {
       data-testid="compliance-section"
       className="relative py-32 md:py-44 border-t border-[rgba(201,168,106,0.16)] bg-[#050402] overflow-hidden"
     >
-      {/* Subtle governed lattice — symbolises structural control */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <AmbientField mode="lattice" opacity={0.32} />
-        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_50%,rgba(5,4,2,0.78)_0%,rgba(5,4,2,0.5)_50%,rgba(5,4,2,0.85)_100%)]" />
-      </div>
-
+      <VizPanel mode="compliance" />
       <div className="editorial-container relative z-10">
         <div className="grid grid-cols-12 gap-y-12 lg:gap-x-10 mb-16">
           <div className="col-span-12 lg:col-span-7">
@@ -112,12 +106,6 @@ const ComplianceGrid = () => {
         </div>
 
         {/* Bento grid */}
-        <VizPanel
-          mode="compliance"
-          caption="eight pillars · governed lattice · scanned in real time"
-          className="mb-12"
-        />
-
         <div className="grid grid-cols-12 gap-4 md:gap-5">
           {CELLS.map((c, i) => (
             <Cell key={c.id} c={c} i={i} />

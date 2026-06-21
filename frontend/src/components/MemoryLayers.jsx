@@ -1,7 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Database, Brain, BookOpen, Search } from "lucide-react";
-import AmbientField from "@/components/AmbientField";
 import { VizPanel } from "@/components/SectionVisuals";
 
 /**
@@ -45,12 +44,7 @@ const MemoryLayers = () => {
       data-testid="memory-section"
       className="relative py-32 md:py-44 border-t border-[rgba(201,168,106,0.16)] bg-[#070502] overflow-hidden"
     >
-      {/* Three drifting strata — symbolises tiered memory */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <AmbientField mode="strata" opacity={0.42} />
-        <div className="absolute inset-0 bg-[radial-gradient(70%_50%_at_50%_50%,rgba(7,5,2,0.78)_0%,rgba(7,5,2,0.4)_55%,transparent_85%)]" />
-      </div>
-
+      <VizPanel mode="memory" />
       <div className="editorial-container relative z-10">
         <div className="max-w-3xl mb-20">
           <div className="flex items-center gap-3 mb-6">
@@ -79,12 +73,6 @@ const MemoryLayers = () => {
             quarter&apos;s demo.
           </p>
         </div>
-
-        <VizPanel
-          mode="memory"
-          caption="three strata · scanned, retrieved, replayed"
-          className="mb-12"
-        />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {TIERS.map((t, i) => (

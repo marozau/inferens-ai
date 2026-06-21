@@ -19,8 +19,9 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - **Composition**: `Header` → `Hero` (SolarChaos WebGL) → `ChaosToOrder` (5-stage scrollytelling) → `SelfEvolution` (+ loop viz) → `MemoryLayers` (+ memory viz) → `Profiles` (+ profiles viz) → `WorkflowTransform` (+ workflows viz) → `ComplianceGrid` (+ compliance viz) → `SixMonthVision` (+ roadmap viz) → `FinalCTA` (+ ignite viz).
 
 ## Visual System (2026-02 update)
-- **Single-canvas multi-viewport WebGL** (`SectionVisuals.jsx`): one fixed full-window `<canvas>` at z:30 with `pointer-events:none`. Uses scissor + viewport per `<div data-viz="...">` to render up to 7 distinct Three.js scenes (`loop`, `profiles`, `memory`, `workflows`, `compliance`, `roadmap`, `ignite`) in their respective section panels — drastically cheaper than spawning 7 WebGL contexts.
-- Each viz panel supports drag-to-rotate; the `ignite` panel re-runs the coalescence on click.
+- **Single-canvas multi-viewport WebGL** (`SectionVisuals.jsx`): one fixed full-window `<canvas>` at z:1 with `pointer-events:none`. Uses scissor + viewport per `<div data-viz="...">` to render up to 7 distinct Three.js scenes (`loop`, `profiles`, `memory`, `workflows`, `compliance`, `roadmap`, `ignite`) — each scene **acts as the full background of its section** rather than a boxed panel. Drastically cheaper than spawning 7 WebGL contexts.
+- `VizPanel` is now an invisible `absolute inset-0` anchor placed as the first child of each section, so the scene fills section bounds and scrolls with section content naturally (via per-frame `getBoundingClientRect`).
+- Section text (`editorial-container z:10`) sits above the canvas (`z:1`) → text always readable; cards/tables with solid bg occlude the canvas where they overlap, visual peeks around them.
 - Screens 1 & 2 (Hero `SolarChaos` + `ChaosToOrder`) untouched per user request.
 
 ## Implemented (2026-02-XX)
@@ -31,6 +32,15 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - Drag-to-rotate interactions per viz panel (window-level pointer handlers).
 - `ignite` panel auto-runs on first mount and replays on click.
 - All scenes confirmed visually via Playwright screenshots: hero, chaos, evolution loop, memory strata, profiles trio (cube/diamond/sphere), workflows path, compliance geodesic, roadmap trajectory, final ignite.
+
+### Performance pass (2026-02-XX)
+- `IntersectionObserver` (rootMargin 120px) marks panel visibility — no per-frame `getBoundingClientRect()` for off-screen widgets; updates + WebGL render skipped.
+- RAF loop fully pauses when `document.hidden` or zero panels visible; resumes via IO callback / `visibilitychange`.
+- `prefers-reduced-motion` honoured (dt clamped to 0 → static frame).
+- `devicePixelRatio` cap lowered 1.75 → 1.5 (~25% pixel-shading savings on retina).
+- Point counts trimmed: roadmap dust 1100 → 700, ignite particles 4200 → 3000.
+- **Draco compression intentionally NOT used**: all geometry here is procedural `BufferGeometry`; Draco only compresses serialized GLTF/GLB. Adding the loader would cost ~150KB for zero gain.
+- `AmbientField` removed from `MemoryLayers`, `SelfEvolution`, `ComplianceGrid` (now hosting `VizPanel` instead).
 
 ## Previously Implemented (2025-12 → 2026-01)
 - Initial editorial dark theme with Cormorant + IBM Plex Mono.

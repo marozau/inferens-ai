@@ -15,6 +15,7 @@ const FinalCTA = () => {
       data-testid="final-cta-section"
       className="relative pt-32 md:pt-44 pb-16 border-t border-[rgba(201,168,106,0.16)] bg-[#050402] overflow-hidden"
     >
+      <VizPanel mode="ignite" />
       {/* Subtle ambient glow */}
       <div
         aria-hidden="true"
@@ -70,12 +71,6 @@ const FinalCTA = () => {
             living, attested, replayable operating system. Four design
             partners onboarded per quarter.
           </p>
-
-          <VizPanel
-            mode="ignite"
-            caption="click to re-ignite · chaos coalesces into order"
-            className="mt-14"
-          />
 
           <div className="mt-14 flex flex-wrap items-center gap-4">
             <MagneticButton

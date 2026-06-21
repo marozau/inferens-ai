@@ -58,8 +58,9 @@ const WorkflowTransform = () => {
     <section
       id="workflows"
       data-testid="workflow-transform-section"
-      className="relative py-32 md:py-44 border-t border-[rgba(201,168,106,0.16)] bg-[#070502]"
+      className="relative py-32 md:py-44 border-t border-[rgba(201,168,106,0.16)] bg-[#070502] overflow-hidden"
     >
+      <VizPanel mode="workflows" />
       <div className="editorial-container relative z-10">
         <div className="max-w-3xl mb-16">
           <div className="flex items-center gap-3 mb-6">
@@ -86,12 +87,6 @@ const WorkflowTransform = () => {
         </div>
 
         {/* horizontal pipeline */}
-        <VizPanel
-          mode="workflows"
-          caption="prompt → spec → skill → cron → audit"
-          className="mb-12"
-        />
-
         <div className="grid grid-cols-1 md:grid-cols-5 gap-px bg-[rgba(201,168,106,0.14)] border border-[rgba(201,168,106,0.14)] rounded-[2px] overflow-hidden">
           {STEPS.map((s, i) => (
             <Step key={s.n} s={s} i={i} last={i === STEPS.length - 1} />

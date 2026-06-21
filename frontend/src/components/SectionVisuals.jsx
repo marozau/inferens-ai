@@ -295,7 +295,7 @@ function build_roadmap(SP) {
     g.add(ptsFrom(a, SP, col, size, 0.8));
   }
   cluster(path.getPointAt(0), 0.7, 300, 0.07, COL.champ);
-  cluster(path.getPointAt(1), 1.5, 1100, 0.09, COL.gold);
+  cluster(path.getPointAt(1), 1.5, 700, 0.09, COL.gold);
   const mk = [];
   for (let i = 0; i < 4; i++) { const s = sprite(sc, COL.champs, 0.5); s.mesh.position.copy(path.getPointAt(i / 3)); g.add(s.mesh); mk.push(s.mesh); }
   const fN = 240, fa = new Float32Array(fN * 3), fp = new Float32Array(fN);
@@ -321,7 +321,7 @@ function build_roadmap(SP) {
 function build_ignite(SP) {
   const sc = new THREE.Scene();
   const g = new THREE.Group(); sc.add(g);
-  const N = 4200, R = 3.4;
+  const N = 3000, R = 3.4;
   const tg = new Float32Array(N * 3), ch = new Float32Array(N * 3), pos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const u = Math.random() * 2 - 1, th = Math.random() * 6.283, s = Math.sqrt(1 - u * u);
@@ -374,14 +374,18 @@ const SectionVisualsHost = () => {
     const canvas = document.createElement("canvas");
     canvas.id = "section-visuals-canvas";
     canvas.style.cssText =
-      "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30;";
+      "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1;";
     document.body.appendChild(canvas);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setClearColor(0x000000, 0);
     renderer.autoClear = false;
-    const DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+    const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(DPR);
+
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // shared sprite texture
     const c = document.createElement("canvas");
@@ -400,7 +404,11 @@ const SectionVisualsHost = () => {
       const builder = BUILDERS[el.dataset.viz];
       if (!builder) return;
       const w = builder(SP);
-      w.el = el; w.vy = 0; w.vx = 0;
+      w.el = el;
+      w.vy = 0;
+      w.vx = 0;
+      w.visible = false;
+      w.rect = null;
       widgets.push(w);
       if (el.dataset.viz === "ignite") {
         el.addEventListener("click", () => w.replay && w.replay());
@@ -418,6 +426,7 @@ const SectionVisualsHost = () => {
     };
     const onDown = (e) => {
       for (let i = 0; i < widgets.length; i++) {
+        if (!widgets[i].visible) continue;
         const r = widgets[i].el.getBoundingClientRect();
         if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
           dragging = true; active = i; lx = e.clientX; ly = e.clientY; break;
@@ -436,16 +445,25 @@ const SectionVisualsHost = () => {
     resize();
 
     const clock = new THREE.Clock();
-    let raf;
+    let raf = 0;
+    let running = false;
+    let visibleCount = 0;
+
     const frame = () => {
-      const dt = Math.min(clock.getDelta(), 0.05);
+      if (document.hidden || visibleCount === 0) {
+        running = false;
+        return; // resumes via IO callback or visibilitychange listener
+      }
+      const dt = reducedMotion ? 0 : Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
       renderer.setScissorTest(true);
       renderer.setViewport(0, 0, W, H);
       renderer.setScissor(0, 0, W, H);
       renderer.clear();
       for (const w of widgets) {
+        if (!w.visible) continue;
         const r = w.el.getBoundingClientRect();
+        // Defensive: IO can briefly disagree with rect during fast scrolls.
         if (r.bottom <= 0 || r.top >= H || r.right <= 0 || r.left >= W) continue;
         const width = r.width, height = r.height, left = r.left, bottom = H - r.bottom;
         renderer.setViewport(left, bottom, width, height);
@@ -460,10 +478,45 @@ const SectionVisualsHost = () => {
       }
       raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
+
+    const startFrame = () => {
+      if (running) return;
+      if (visibleCount === 0 || document.hidden) return;
+      running = true;
+      clock.getDelta(); // discard stale dt
+      raf = requestAnimationFrame(frame);
+    };
+
+    // IntersectionObserver: track which panels are on screen.
+    // Cheaper than getBoundingClientRect() per widget per frame, and lets us
+    // pause the entire RAF loop when nothing is visible.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const w = widgets.find((x) => x.el === entry.target);
+          if (!w) continue;
+          const next = entry.isIntersecting;
+          if (next !== w.visible) {
+            w.visible = next;
+            visibleCount += next ? 1 : -1;
+          }
+        }
+        startFrame();
+      },
+      { rootMargin: "120px 0px" },
+    );
+    widgets.forEach((w) => io.observe(w.el));
+
+    const onVisibility = () => {
+      if (!document.hidden) startFrame();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    startFrame();
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
@@ -477,31 +530,23 @@ const SectionVisualsHost = () => {
 };
 
 /**
- * VizPanel — a styled DIV with data-viz attribute. The host renderer will
- * paint into its bounds via scissor.
+ * VizPanel — invisible anchor that tells the single fixed canvas where to
+ * paint a scene. Acts as the section's living background. Place inside a
+ * `relative` section. Spans the section via `absolute inset-0`.
+ *
+ * For the `ignite` mode we expose pointer-events so users can click to
+ * replay; all other panels stay `pointer-events:none` so they don't
+ * intercept clicks meant for the text content above them.
  */
-export const VizPanel = ({ mode, caption, className = "" }) => (
+export const VizPanel = ({ mode }) => (
   <div
     data-viz={mode}
     data-testid={`viz-${mode}`}
-    className={`relative w-full rounded-[6px] border border-[rgba(201,168,106,0.2)] overflow-hidden cursor-grab active:cursor-grabbing ${className}`}
-    style={{
-      height: "clamp(340px, 40vw, 460px)",
-      background:
-        "radial-gradient(120% 120% at 50% 30%, rgba(28,20,11,0.55), rgba(6,5,3,0.7))",
-      boxShadow:
-        "inset 0 1px 0 rgba(255,255,255,0.05), 0 40px 80px -50px #000",
-    }}
-  >
-    {caption && (
-      <span className="absolute left-4 bottom-3.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#8C8270] z-[2]">
-        {caption}
-      </span>
-    )}
-    <span className="absolute right-4 top-3 font-mono text-[8.5px] uppercase tracking-[0.16em] text-[#5A5345] z-[2]">
-      drag to rotate
-    </span>
-  </div>
+    aria-hidden="true"
+    className={`absolute inset-0 ${
+      mode === "ignite" ? "cursor-pointer" : "pointer-events-none"
+    }`}
+  />
 );
 
 export default SectionVisualsHost;

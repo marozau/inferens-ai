@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import MagneticButton from "@/components/MagneticButton";
-import AmbientField from "@/components/AmbientField";
 import { VizPanel } from "@/components/SectionVisuals";
 
 /**
@@ -61,12 +60,7 @@ const SelfEvolution = () => {
       data-testid="self-evolution-section"
       className="relative py-32 md:py-44 border-t border-[rgba(201,168,106,0.16)] bg-[#050402] overflow-hidden"
     >
-      {/* Ambient orbital loop — symbolises self-reinforcing learning */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <AmbientField mode="orbit" opacity={0.55} />
-        <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_50%,transparent_30%,rgba(5,4,2,0.65)_85%)]" />
-      </div>
-
+      <VizPanel mode="loop" />
       <div className="editorial-container relative z-10">
         <div className="grid grid-cols-12 gap-y-12 lg:gap-x-10 items-end mb-20">
           <div className="col-span-12 lg:col-span-7">
@@ -108,12 +102,6 @@ const SelfEvolution = () => {
             <Card key={c.id} c={c} i={i} />
           ))}
         </div>
-
-        <VizPanel
-          mode="loop"
-          caption="hill-climbing · skills compound per turn"
-          className="mt-14"
-        />
 
         <div className="mt-14 flex flex-wrap items-center gap-5">
           <MagneticButton

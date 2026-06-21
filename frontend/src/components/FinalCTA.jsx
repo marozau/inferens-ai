@@ -2,6 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Mail, Calendar } from "lucide-react";
 import MagneticButton from "@/components/MagneticButton";
+import { VizPanel } from "@/components/SectionVisuals";
 
 /**
  * FinalCTA — the closing section.
@@ -69,6 +70,12 @@ const FinalCTA = () => {
             living, attested, replayable operating system. Four design
             partners onboarded per quarter.
           </p>
+
+          <VizPanel
+            mode="ignite"
+            caption="click to re-ignite · chaos coalesces into order"
+            className="mt-14"
+          />
 
           <div className="mt-14 flex flex-wrap items-center gap-4">
             <MagneticButton

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import MagneticButton from "@/components/MagneticButton";
 import AmbientField from "@/components/AmbientField";
+import { VizPanel } from "@/components/SectionVisuals";
 
 /**
  * SelfEvolution — section 01.
@@ -107,6 +108,12 @@ const SelfEvolution = () => {
             <Card key={c.id} c={c} i={i} />
           ))}
         </div>
+
+        <VizPanel
+          mode="loop"
+          caption="hill-climbing · skills compound per turn"
+          className="mt-14"
+        />
 
         <div className="mt-14 flex flex-wrap items-center gap-5">
           <MagneticButton

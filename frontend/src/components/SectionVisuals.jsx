@@ -372,8 +372,9 @@ const BUILDERS = {
 const SectionVisualsHost = () => {
   useEffect(() => {
     const canvas = document.createElement("canvas");
+    canvas.id = "section-visuals-canvas";
     canvas.style.cssText =
-      "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:4;";
+      "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30;";
     document.body.appendChild(canvas);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });

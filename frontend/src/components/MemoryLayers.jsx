@@ -2,6 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Database, Brain, BookOpen, Search } from "lucide-react";
 import AmbientField from "@/components/AmbientField";
+import { VizPanel } from "@/components/SectionVisuals";
 
 /**
  * MemoryLayers — section 02.
@@ -78,6 +79,12 @@ const MemoryLayers = () => {
             quarter&apos;s demo.
           </p>
         </div>
+
+        <VizPanel
+          mode="memory"
+          caption="three strata · scanned, retrieved, replayed"
+          className="mb-12"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {TIERS.map((t, i) => (

@@ -11,6 +11,7 @@ import SixMonthVision from "@/components/SixMonthVision";
 import FinalCTA from "@/components/FinalCTA";
 import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
+import SectionVisualsHost from "@/components/SectionVisuals";
 
 const Landing = () => {
   useEffect(() => {
@@ -22,6 +23,7 @@ const Landing = () => {
     <>
       <SmoothScroll />
       <Cursor />
+      <SectionVisualsHost />
       <div
         className="global-grain"
         aria-hidden="true"

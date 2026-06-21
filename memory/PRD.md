@@ -6,46 +6,57 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 ## User Choices (verbatim)
 - Target: Financial Services, Banking, Legal/Compliance — **AI regulations compliance is the selling point**
 - Brand: **Inferens.ai**
-- Interactive element: combined chat demo + workflow builder + scroll-driven knowledge graph
 - Metaphor: **"knowledge building and evolution that eventually tames chaos into order"**
-- Aesthetic: **Dark, editorial, premium (Linear/Vercel style)**
+- Aesthetic: **Dark, editorial, premium ("warm obsidian" luxury — Cormorant + champagne accents)**
 - Backend: **None** — purely a static marketing page
+- "do not change 1st and 2nd screens" (Hero + Chaos→Order)
+- Final pitch: "The only AI agent that gets better at your job every day — under an auditable governance layer."
 
 ## Architecture
-- **Frontend**: React 19 + Tailwind + framer-motion. Pure client-side; no backend, no MongoDB.
-- **Routing**: single `/` route → `Landing.jsx`.
-- **Composition**: `Header` → `Hero` (background `ChaosToOrderGraph`) → `InteractiveDemo` → `WorkflowBuilder` → `Evolution` → `Industries` → `TrustBadges` → `FooterCTA`.
-- **Type**: marketing landing page.
+- **Frontend-only** React 19 + Tailwind + framer-motion + **Three.js (WebGL)**.
+- Pure client-side; no backend, no MongoDB.
+- Single `/` route → `Landing.jsx`.
+- **Composition**: `Header` → `Hero` (SolarChaos WebGL) → `ChaosToOrder` (5-stage scrollytelling) → `SelfEvolution` (+ loop viz) → `MemoryLayers` (+ memory viz) → `Profiles` (+ profiles viz) → `WorkflowTransform` (+ workflows viz) → `ComplianceGrid` (+ compliance viz) → `SixMonthVision` (+ roadmap viz) → `FinalCTA` (+ ignite viz).
+
+## Visual System (2026-02 update)
+- **Single-canvas multi-viewport WebGL** (`SectionVisuals.jsx`): one fixed full-window `<canvas>` at z:30 with `pointer-events:none`. Uses scissor + viewport per `<div data-viz="...">` to render up to 7 distinct Three.js scenes (`loop`, `profiles`, `memory`, `workflows`, `compliance`, `roadmap`, `ignite`) in their respective section panels — drastically cheaper than spawning 7 WebGL contexts.
+- Each viz panel supports drag-to-rotate; the `ignite` panel re-runs the coalescence on click.
+- Screens 1 & 2 (Hero `SolarChaos` + `ChaosToOrder`) untouched per user request.
+
+## Implemented (2026-02-XX)
+- Single global canvas mounted in `Landing.jsx` via `SectionVisualsHost`.
+- `<VizPanel mode="..." />` embedded in: `SelfEvolution`, `MemoryLayers`, `Profiles`, `WorkflowTransform`, `ComplianceGrid`, `SixMonthVision`, `FinalCTA`.
+- Final pitch copy already matches user-requested line.
+- Canvas z-index 30, sits beneath fixed Header (z:50) and Cursor (z:9999).
+- Drag-to-rotate interactions per viz panel (window-level pointer handlers).
+- `ignite` panel auto-runs on first mount and replays on click.
+- All scenes confirmed visually via Playwright screenshots: hero, chaos, evolution loop, memory strata, profiles trio (cube/diamond/sphere), workflows path, compliance geodesic, roadmap trajectory, final ignite.
+
+## Previously Implemented (2025-12 → 2026-01)
+- Initial editorial dark theme with Cormorant + IBM Plex Mono.
+- Hero with letter-reveal and `SolarChaos.jsx` Three.js sun coalescence.
+- `ChaosToOrder` 5-stage scrollytelling.
+- Editorial story sections with `AmbientField` backgrounds.
+- Unified "warm obsidian" palette.
+- All textual `Hermes` → `Inferens` rebrand.
 
 ## User Personas
-- **Compliance Operator** (Finance/Legal/AI governance) — primary visitor; wants to see *how* the agent reduces manual review burden.
-- **VP Risk / GC** — buyer persona; wants trust signals (SOC2, EU AI Act, ISO 42001) and a clear architecture story.
-- **Operations Lead at AI-first startup** — needs help operationalising the EU AI Act / NIST AI RMF.
-
-## Core Requirements (static)
-1. Dark, editorial, premium aesthetic with Playfair Display + IBM Plex Sans/Mono.
-2. "Chaos → Order" running metaphor across hero (background graph) and the live knowledge graph in the demo.
-3. Interactive demo with auto-typing prompts, sequential step lighting, and an animated knowledge graph.
-4. Bento "Architecture / Control Room" grid for Ingest / Infer / Orchestrate / Attest.
-5. Vertical evolution timeline with scroll-driven progress beam.
-6. Industries section (Finance, Legal, AI Compliance featured, Life Sciences) with framework chips.
-7. Trust marquee (SOC 2, ISO 27001, ISO 42001, GDPR, EU AI Act, HIPAA, NIST AI RMF, PCI DSS, FedRAMP).
-8. Final CTA + footer; mailto:hello@inferens.ai.
-
-## Implemented (2025-12-21)
-- All sections above are live and verified by testing agent (frontend success rate 100%).
-- Fixed pre-existing template breakage: pinned `webpack-dev-server` resolution to `4.15.2` (CRA 5 incompatible with v5).
-- No backend required.
+- **Compliance Operator** (Finance/Legal/AI governance).
+- **VP Risk / GC** — wants trust signals (SOC2, EU AI Act, ISO 42001).
+- **Operations Lead at AI-first startup** — EU AI Act / NIST AI RMF operationalisation.
 
 ## Prioritised Backlog
-- **P1** — Add subtle pause-on-hover for scenario auto-advance in `InteractiveDemo` (testing-agent suggestion).
-- **P1** — Add `aria-hidden` on the marquee duplicate set in `TrustBadges` for cleaner a11y / E2E.
-- **P2** — Add "Manifesto" route with long-form editorial copy (linked in footer).
-- **P2** — Add a (still static) ROI calculator section: input # of compliance reviews/month → projected hours saved.
-- **P2** — Add waitlist form (would require minimal backend or Resend integration) — currently mailto only.
-- **P3** — Replace one-off Unsplash images in industries cards with custom-art-directed cinemagraphs.
-- **P3** — Add a lightweight pricing / "Design Partner" tier table.
+- **P2** — Possibly retire `AmbientField` in sections now hosting a `VizPanel` (currently they coexist; ambient mode is faint).
+- **P2** — Manifesto route with long-form editorial copy (linked in footer).
+- **P2** — Waitlist capture (would require Resend integration).
+- **P3** — Replace any leftover stock imagery with custom-art-directed cinemagraphs.
+- **P3** — "Design Partner" tier card (still static).
 
 ## Next Action Items
-- Optional polish pass on the two P1 items above if user requests.
-- If user wants a real waitlist capture, add a Resend (email) integration via `integration_playbook_expert_v2`.
+- User verification of the new viz panels in-context.
+- Optional polish: tune scene scales/cameras per panel after seeing them at full scroll.
+
+## Notes for Future Agents
+- The single-canvas pattern is critical: spawning per-section WebGL contexts will hit browser limits.
+- Z-stack: section bg < section content (z:10) < SectionVisuals canvas (z:30) < Header (z:50) < Cursor (z:9999).
+- Canvas auto-discovers `[data-viz]` elements at mount time; if you add a new section, just include a `<VizPanel mode="..."/>` and (optionally) a new builder in `BUILDERS` map.

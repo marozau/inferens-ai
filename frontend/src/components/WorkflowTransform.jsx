@@ -9,6 +9,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import MagneticButton from "@/components/MagneticButton";
+import { VizPanel } from "@/components/SectionVisuals";
 
 /**
  * WorkflowTransform — section 04.
@@ -85,6 +86,12 @@ const WorkflowTransform = () => {
         </div>
 
         {/* horizontal pipeline */}
+        <VizPanel
+          mode="workflows"
+          caption="prompt → spec → skill → cron → audit"
+          className="mb-12"
+        />
+
         <div className="grid grid-cols-1 md:grid-cols-5 gap-px bg-[rgba(201,168,106,0.14)] border border-[rgba(201,168,106,0.14)] rounded-[2px] overflow-hidden">
           {STEPS.map((s, i) => (
             <Step key={s.n} s={s} i={i} last={i === STEPS.length - 1} />

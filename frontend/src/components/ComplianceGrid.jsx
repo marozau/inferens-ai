@@ -11,6 +11,7 @@ import {
   Cpu,
 } from "lucide-react";
 import AmbientField from "@/components/AmbientField";
+import { VizPanel } from "@/components/SectionVisuals";
 
 /**
  * ComplianceGrid — section 05.
@@ -111,6 +112,12 @@ const ComplianceGrid = () => {
         </div>
 
         {/* Bento grid */}
+        <VizPanel
+          mode="compliance"
+          caption="eight pillars · governed lattice · scanned in real time"
+          className="mb-12"
+        />
+
         <div className="grid grid-cols-12 gap-4 md:gap-5">
           {CELLS.map((c, i) => (
             <Cell key={c.id} c={c} i={i} />

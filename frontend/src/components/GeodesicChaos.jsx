@@ -24,16 +24,15 @@ import * as THREE from "three";
  */
 
 const warmPal = [
-  [1.0, 0.42, 0.21], // ember
-  [0.9, 0.27, 0.43], // magenta
-  [1.0, 0.76, 0.29], // sodium
+  [0.66, 0.45, 0.28],
+  [0.79, 0.58, 0.31],
+  [0.55, 0.42, 0.3],
 ];
-// Brand-aligned cool palette: mostly cool ice-white with rare gold for accent.
-// Keeps the order state CHROMATIC and crisp rather than oversaturating to yellow.
+// Champagne / platinum cool palette — soft, expensive, never blows out yellow.
 const coolPal = [
-  [0.85, 0.91, 1.0], // ice
-  [0.62, 0.78, 1.0], // azure-ice
-  [0.95, 0.84, 0.45], // muted gold (rare)
+  [0.91, 0.88, 0.82], // warm white
+  [0.95, 0.92, 0.86], // platinum
+  [0.85, 0.74, 0.55], // champagne
 ];
 
 function geodesic(subdiv, radius) {
@@ -141,15 +140,15 @@ const VERT_SHADER = /* glsl */ `
     vec3 pos = mix(aChaos, aOrder, e);
     float chaos = 1.0 - e;
     float t = uTime;
-    pos.x += sin(t * 0.70 + aRand * 31.0) * chaos * 1.7;
-    pos.y += cos(t * 0.62 + aRand * 19.0) * chaos * 1.7;
-    pos.z += sin(t * 0.54 + aRand * 23.0) * chaos * 1.7;
-    pos *= 1.0 + sin(t * 0.5 + aRand * 6.28) * 0.012 * e;
+    pos.x += sin(t * 0.42 + aRand * 31.0) * chaos * 1.5;
+    pos.y += cos(t * 0.37 + aRand * 19.0) * chaos * 1.5;
+    pos.z += sin(t * 0.33 + aRand * 23.0) * chaos * 1.5;
+    pos *= 1.0 + sin(t * 0.32 + aRand * 6.28) * 0.010 * e;
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * aScale * uDpr * (300.0 / -mv.z);
     vColor = mix(aWarm, aCool, e);
-    vA = mix(0.55, 0.78, e);
+    vA = mix(0.28, 0.62, e);
   }
 `;
 
@@ -157,11 +156,10 @@ const FRAG_SHADER = /* glsl */ `
   varying vec3 vColor;
   varying float vA;
   void main(){
-    vec2 c = gl_PointCoord - 0.5;
-    float d = length(c);
-    float a = smoothstep(0.5, 0.0, d);
-    a = pow(a, 2.2);
-    gl_FragColor = vec4(vColor * (0.5 + a * 0.55), a * vA);
+    // Creamy gaussian bokeh — gives a soft, expensive feel
+    float d = length(gl_PointCoord - 0.5);
+    float a = exp(-d * d * 7.5);
+    gl_FragColor = vec4(vColor, a * vA * 0.6);
   }
 `;
 
@@ -181,6 +179,7 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
   const containerRef = useRef(null);
   const progressRef = useRef(initialProgress);
   const targetRef = useRef(initialProgress);
+  const autoStartRef = useRef(null);
   const stateRef = useRef({});
 
   useImperativeHandle(
@@ -190,6 +189,11 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
         targetRef.current = Math.max(0, Math.min(1, p));
       },
       getProgress: () => progressRef.current,
+      replay: () => {
+        progressRef.current = 0;
+        targetRef.current = 1;
+        autoStartRef.current = performance.now();
+      },
     }),
     [],
   );
@@ -227,7 +231,7 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
       0.1,
       200,
     );
-    camera.position.set(0, 0, 17);
+    camera.position.set(0, 0, 22);
 
     const group = new THREE.Group();
     scene.add(group);
@@ -236,7 +240,7 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
     const fine = geodesic(3, radius);
     const coarse = geodesic(1, radius);
 
-    const EDGE_PTS = 4200;
+    const EDGE_PTS = 5200;
     const NODE_PTS = coarse.verts.length;
     const COUNT = EDGE_PTS + NODE_PTS;
 
@@ -284,7 +288,7 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
       aWarm.set(w, p * 3);
       aCool.set(c, p * 3);
       aRand[p] = Math.random();
-      aScale[p] = 0.42 + Math.random() * 0.5;
+      aScale[p] = 0.28 + Math.pow(Math.random(), 3) * 1.0;
     }
     for (let i = 0; i < NODE_PTS; i++, p++) {
       const v = coarse.verts[i];
@@ -292,11 +296,10 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
       aOrder[p * 3 + 1] = v[1];
       aOrder[p * 3 + 2] = v[2];
       setChaos(p);
-      aWarm.set([1.0, 0.55, 0.3], p * 3);
-      // brighter gold for the prominent geodesic vertices
-      aCool.set([1.0, 0.78, 0.32], p * 3);
-      aRand[p] = Math.random() * 0.4;
-      aScale[p] = 2.1 + Math.random() * 0.6;
+      aWarm.set([0.8, 0.58, 0.34], p * 3);
+      aCool.set([0.96, 0.9, 0.78], p * 3);
+      aRand[p] = Math.random() * 0.35;
+      aScale[p] = 1.6 + Math.random() * 0.7;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -314,7 +317,7 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
     const uniforms = {
       uProgress: { value: initialProgress },
       uTime: { value: 0 },
-      uSize: { value: 3.6 },
+      uSize: { value: 3.4 },
       uDpr: { value: DPR },
     };
 
@@ -343,7 +346,7 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
       new THREE.Float32BufferAttribute(lpos, 3),
     );
     const lmat = new THREE.LineBasicMaterial({
-      color: 0xd4af37,
+      color: 0xc9a86a,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
@@ -354,16 +357,15 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
 
     // ---------- core glow sprite ----------
     const glowTex = (() => {
-      // procedurally make a radial gradient sprite
       const s = 256;
       const c = document.createElement("canvas");
       c.width = s;
       c.height = s;
       const ctx = c.getContext("2d");
       const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-      g.addColorStop(0, "rgba(251,191,36,1)");
-      g.addColorStop(0.45, "rgba(212,175,55,0.45)");
-      g.addColorStop(1, "rgba(212,175,55,0)");
+      g.addColorStop(0, "rgba(220,196,150,1)");
+      g.addColorStop(0.25, "rgba(201,168,106,0.5)");
+      g.addColorStop(1, "rgba(201,168,106,0)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, s, s);
       const tex = new THREE.CanvasTexture(c);
@@ -372,14 +374,14 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
     })();
     const glowMat = new THREE.SpriteMaterial({
       map: glowTex,
-      color: 0xfbbf24,
+      color: 0xc9a86a,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const glow = new THREE.Sprite(glowMat);
-    glow.scale.set(11, 11, 1);
+    glow.scale.set(13, 13, 1);
     group.add(glow);
 
     // ---------- pointer parallax ----------
@@ -398,18 +400,16 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      uniforms.uSize.value = w < 760 ? 3.0 : 3.8;
+      uniforms.uSize.value = w < 760 ? 2.8 : 3.4;
     };
     const ro = new ResizeObserver(resize);
     ro.observe(container);
     resize();
 
     // ---------- autorun load animation ----------
-    let autoStart = null;
     if (autoRun && !reduce) {
-      // Schedule a delayed start
       setTimeout(() => {
-        autoStart = performance.now();
+        autoStartRef.current = performance.now();
         targetRef.current = 1;
       }, runDelay * 1000);
     } else if (reduce) {
@@ -431,15 +431,15 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
       let prog = progressRef.current;
       const target = targetRef.current;
 
-      if (autoRun && autoStart !== null) {
-        // override target by smooth interpolated curve over runDuration
-        const elapsed = (performance.now() - autoStart) / 1000;
+      if (autoStartRef.current !== null) {
+        const elapsed = (performance.now() - autoStartRef.current) / 1000;
         const k = Math.min(1, elapsed / runDuration);
-        // easeOutQuint
-        const eased = 1 - Math.pow(1 - k, 5);
+        // easeInOutCubic
+        const eased =
+          k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         prog = eased;
         progressRef.current = prog;
-        targetRef.current = 1;
+        if (k >= 1) autoStartRef.current = null;
       } else {
         prog += (target - prog) * Math.min(dt * 4.5, 1);
         progressRef.current = prog;
@@ -448,18 +448,18 @@ const GeodesicChaos = forwardRef(function GeodesicChaos(
       const e = Math.max(0, Math.min(1, prog));
       uniforms.uProgress.value = e;
       uniforms.uTime.value = t;
-      lmat.opacity = Math.max(0, (e - 0.45) / 0.55) * 0.42;
-      glowMat.opacity = Math.max(0, (e - 0.55) / 0.45) * 0.38;
-      glow.scale.setScalar(6.5 + Math.sin(t * 0.6) * 0.5);
+      lmat.opacity = Math.max(0, (e - 0.5) / 0.5) * 0.22;
+      glowMat.opacity = Math.max(0, (e - 0.55) / 0.45) * 0.28;
+      glow.scale.setScalar(9 + Math.sin(t * 0.4) * 0.6);
 
-      // parallax + auto-orbit
-      pointer.px = lerp(pointer.px, pointer.tx, 0.045);
-      pointer.py = lerp(pointer.py, pointer.ty, 0.045);
-      group.rotation.y += dt * (reduce ? 0.02 : 0.045);
-      group.rotation.x = pointer.py * 0.35;
-      group.rotation.z = pointer.px * 0.12;
-      camera.position.x = pointer.px * 2.4;
-      camera.position.y = -pointer.py * 1.6;
+      // parallax + slow auto-orbit (luxury, not playful)
+      pointer.px = lerp(pointer.px, pointer.tx, 0.035);
+      pointer.py = lerp(pointer.py, pointer.ty, 0.035);
+      group.rotation.y += dt * (reduce ? 0.012 : 0.022);
+      group.rotation.x = pointer.py * 0.28;
+      group.rotation.z = pointer.px * 0.08;
+      camera.position.x = pointer.px * 2.0;
+      camera.position.y = -pointer.py * 1.3;
       camera.lookAt(0, 0, 0);
 
       // emit progress

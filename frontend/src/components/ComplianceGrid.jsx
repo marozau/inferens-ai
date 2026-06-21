@@ -10,6 +10,7 @@ import {
   ScrollText,
   Cpu,
 } from "lucide-react";
+import AmbientField from "@/components/AmbientField";
 
 /**
  * ComplianceGrid — section 05.
@@ -72,8 +73,14 @@ const ComplianceGrid = () => {
     <section
       id="compliance"
       data-testid="compliance-section"
-      className="relative py-32 md:py-44 border-t border-[rgba(201,168,106,0.16)] bg-[#050402]"
+      className="relative py-32 md:py-44 border-t border-[rgba(201,168,106,0.16)] bg-[#050402] overflow-hidden"
     >
+      {/* Subtle governed lattice — symbolises structural control */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <AmbientField mode="lattice" opacity={0.32} />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_50%,rgba(5,4,2,0.78)_0%,rgba(5,4,2,0.5)_50%,rgba(5,4,2,0.85)_100%)]" />
+      </div>
+
       <div className="editorial-container relative z-10">
         <div className="grid grid-cols-12 gap-y-12 lg:gap-x-10 mb-16">
           <div className="col-span-12 lg:col-span-7">

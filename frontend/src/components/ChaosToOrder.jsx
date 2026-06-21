@@ -209,7 +209,7 @@ const ChaosToOrder = () => {
         return;
       }
 
-      ctx.fillStyle = "rgba(9, 9, 11, 1)";
+      ctx.fillStyle = "rgba(5, 4, 2, 1)";
       ctx.fillRect(0, 0, w, h);
 
       const wDust = 1 - smoothstep(0.05, 0.22, t);
@@ -324,8 +324,8 @@ const ChaosToOrder = () => {
         cy,
         Math.max(w, h) * 0.75,
       );
-      vg.addColorStop(0, "rgba(9,9,11,0)");
-      vg.addColorStop(1, "rgba(9,9,11,0.8)");
+      vg.addColorStop(0, "rgba(5,4,2,0)");
+      vg.addColorStop(1, "rgba(5,4,2,0.8)");
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, w, h);
 
@@ -346,7 +346,7 @@ const ChaosToOrder = () => {
       id="chaos-to-order"
       ref={sectionRef}
       data-testid="chaos-to-order-section"
-      className="relative bg-[#09090b]"
+      className="relative bg-[#050402]"
       style={{ height: "520vh" }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">

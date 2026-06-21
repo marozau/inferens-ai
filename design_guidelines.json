@@ -1,0 +1,118 @@
+{
+  "project_meta": {
+    "brand_name": "Inferens.ai",
+    "domain": "Enterprise SaaS, Regulated Industries (Finance, Legal, Compliance)",
+    "aesthetic": "Dark, editorial, premium (Vercel/Linear style meets old-money trust)",
+    "core_metaphor": "Chaos to Order via Learning (Scattered data coalescing into structured knowledge)",
+    "theme": "dark",
+    "primary_archetype": "Archetype 5 (Luxury) & Archetype 4 (Swiss & High-Contrast) hybrid"
+  },
+  "colors": {
+    "backgrounds": {
+      "primary": "#09090b",
+      "secondary": "#18181b",
+      "glass": "rgba(24, 24, 27, 0.6)"
+    },
+    "text": {
+      "primary": "#ffffff",
+      "secondary": "#a1a1aa",
+      "accent": "#d4af37"
+    },
+    "accents": {
+      "gold_trust": "#d4af37",
+      "silver_tech": "#e4e4e7",
+      "node_active": "#fbbf24",
+      "node_inactive": "#3f3f46"
+    },
+    "forbidden_colors": [
+      "Purple (#9D4CDD)",
+      "Teal (#1B93A4)",
+      "Any AI-slop gradients (pink/purple/blue mixes)"
+    ],
+    "rules": "Strict monochromatic base (Zinc) with Stark White text. Use the Gold/Amber accent extremely sparingly (only for active nodes in the graph or primary CTA) to denote premium quality and value."
+  },
+  "typography": {
+    "font_families": {
+      "headings": "Playfair Display, serif",
+      "body": "IBM Plex Sans, sans-serif",
+      "mono": "IBM Plex Mono, monospace"
+    },
+    "hierarchy": {
+      "h1": "text-5xl md:text-6xl lg:text-7xl font-light tracking-tighter leading-none text-white",
+      "h2": "text-3xl md:text-4xl lg:text-5xl font-light tracking-tight leading-tight text-zinc-100",
+      "h3": "text-xl md:text-2xl font-medium tracking-tight text-zinc-200 font-sans",
+      "body": "text-base md:text-lg text-zinc-400 leading-relaxed font-sans",
+      "overline": "text-xs font-mono uppercase tracking-[0.2em] text-zinc-500"
+    },
+    "rules": "Never use Inter or Space Grotesk. Headings must be Playfair Display for that editorial, authoritative tone. Body must be IBM Plex Sans for technical precision."
+  },
+  "spacing_and_layout": {
+    "general": "Generous spacing. Use py-24 or py-32 for section padding. Do not cram elements.",
+    "grids": "Use 'Bento Grid' (Mode B: Control Room) for the workflow builder preview. Use deep asymmetry for feature highlights.",
+    "surfaces": {
+      "cards": "Flat background (bg-zinc-900), 1px subtle border (border-zinc-800), no drop shadows. On hover: slight lift (-translate-y-1) and border lightens (border-zinc-700).",
+      "glassmorphism": "Only for sticky header and floating demo tooltips: backdrop-blur-xl bg-zinc-950/60 border-b border-white/5."
+    }
+  },
+  "motion_and_interaction": {
+    "scrolling": "MANDATORY: Use lenis for smooth scrolling.",
+    "chaos_to_order_graph": "Use framer-motion. On mount or scroll, animate an array of divs (nodes) from random absolute positions (chaos) into a structured grid or tree layout (order). Use layoutId or layout prop.",
+    "micro_interactions": "Magnetic hover on primary buttons. Nodes in the graph should pulse slightly and draw SVG lines between them when 'learning' is simulated."
+  },
+  "media_and_assets": {
+    "images": {
+      "hero_background": {
+        "url": "https://images.pexels.com/photos/30766684/pexels-photo-30766684.png",
+        "description": "3D abstract geometric structure with gold lines and black polygons. Mask it heavily with a gradient to pure black so text is readable.",
+        "usage": "Hero section background, opacity 30%"
+      },
+      "industry_finance": {
+        "url": "https://images.unsplash.com/photo-1526289034009-0240ddb68ce3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBkYXJrJTIwZ2xhc3MlMjBjb3Jwb3JhdGUlMjBhcmNoaXRlY3R1cmV8ZW58MHx8fHwxNzgyMDY4OTg3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Black and white corporate architecture.",
+        "usage": "Background or card image for the Finance/Banking industry vertical."
+      }
+    },
+    "icons": "Use lucide-react with thin stroke width (1.5) for a technical, precise look."
+  },
+  "sections_blueprint": [
+    {
+      "name": "Header",
+      "layout": "Fixed top, backdrop-blur-xl bg-zinc-950/70, border-b border-white/5. Logo (serif) left, nav center, CTA right.",
+      "data_testids": ["nav-header", "logo-link", "nav-item-industries", "nav-cta-button"]
+    },
+    {
+      "name": "Hero & The Metaphor",
+      "layout": "Min-h-screen, center aligned or heavy left aligned. H1: 'Tame the Chaos of Regulatory Operations.' H2: 'The first agentic platform that learns your compliance workflows and builds order from operational mess.' CTA: 'Simulate the Agent'.",
+      "visuals": "Behind the text, implement the 'Chaos to Order' animation using Framer Motion. 50 small glowing dots scattered randomly, which smoothly animate into a connected network when the page loads or user scrolls.",
+      "data_testids": ["hero-section", "hero-heading", "hero-cta"]
+    },
+    {
+      "name": "Interactive Demo: The Learning Agent",
+      "layout": "Grid cols-1 lg:grid-cols-2 gap-16 items-center py-32 container.",
+      "left_col": "A simulated Chat/Input card (Glassmorphic). Pre-filled typing animation: 'Verify AML status for Entity X and cross-reference with EU AI Act.'",
+      "right_col": "The 'Brain'. An SVG/Framer-motion visual of nodes. As the text types on the left, nodes on the right light up (turn Gold) and draw connector lines, simulating 'learning and connecting'.",
+      "data_testids": ["demo-section", "chat-input-simulation", "knowledge-graph-visualization", "node-active"]
+    },
+    {
+      "name": "Workflow Builder Preview",
+      "layout": "Bento Grid (Control Room style). A large card showing 'Orchestrate' with drag-and-drop style visual (static but looks interactive). Smaller cards showing 'Ingest (10,000+ PDFs)' and 'Infer (Contextual Memory)'.",
+      "design_details": "Use font-mono for technical labels. Dark cards with 1px border-white/10.",
+      "data_testids": ["workflow-builder-section", "bento-card-ingest", "bento-card-orchestrate"]
+    },
+    {
+      "name": "Timeline: How It Evolves",
+      "layout": "Vertical line on the left (Tracing Beam effect). 4 Steps: 1. Ingest, 2. Infer, 3. Orchestrate, 4. Evolve. Each step has a high-contrast serif title and mono-spaced metrics.",
+      "data_testids": ["evolution-timeline", "timeline-step-1", "timeline-step-4"]
+    },
+    {
+      "name": "Industries & Trust",
+      "layout": "Two parts. Top: 3 tall cards (Finance, Legal, Compliance) featuring the dark architecture images with gradient overlays. Bottom: A minimal, horizontal marquee or grid of text-based trust badges (SOC 2 Type II, GDPR, ISO 27001, EU AI Act). Do not use colorful logos, use pure white text in mono-font.",
+      "data_testids": ["industries-section", "industry-card-finance", "trust-badges-grid", "badge-soc2"]
+    },
+    {
+      "name": "Footer CTA",
+      "layout": "Massive py-32. Huge typography 'Ready to establish order?' Simple Let's Talk button. Minimal links.",
+      "data_testids": ["footer", "footer-massive-heading", "footer-cta-button"]
+    }
+  ]
+}

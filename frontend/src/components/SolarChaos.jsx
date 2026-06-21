@@ -71,8 +71,9 @@ const FRAG = /* glsl */ `
   varying float vA;
   void main(){
     float d = length(gl_PointCoord - 0.5);
-    float a = exp(-d * d * 7.5);
-    gl_FragColor = vec4(vColor, a * vA * 0.82);
+    float a = exp(-d * d * 9.5);
+    float core = exp(-d * d * 26.0);
+    gl_FragColor = vec4(vColor + core * vec3(0.6, 0.45, 0.25), a * vA * 0.85);
   }
 `;
 
@@ -154,7 +155,7 @@ const SolarChaos = forwardRef(function SolarChaos(
 
     // ---------- buffers ----------
     const Rs = 4.7;
-    const COUNT = 10000;
+    const COUNT = 14000;
     const position = new Float32Array(COUNT * 3);
     const aChaos = new Float32Array(COUNT * 3);
     const aDist = new Float32Array(COUNT);
@@ -295,12 +296,12 @@ const SolarChaos = forwardRef(function SolarChaos(
       camera.updateProjectionMatrix();
       if (w < 900) {
         group.position.set(0, 3.4, 0);
-        group.scale.setScalar(0.7);
-        uniforms.uSize.value = 3.4;
+        group.scale.setScalar(0.78);
+        uniforms.uSize.value = 4.0;
       } else {
         group.position.set(4.8, 0.6, 0);
         group.scale.setScalar(1.0);
-        uniforms.uSize.value = 4.2;
+        uniforms.uSize.value = 4.6;
       }
     };
     const ro = new ResizeObserver(resize);

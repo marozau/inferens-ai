@@ -27,6 +27,17 @@ const FinalCTA = () => {
         }}
       />
 
+      {/* Soft fade layer so the headline + pitch text read against the
+          bright ignite scene without dampening the bottom bloom. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[88vh] md:h-[72vh] pointer-events-none z-[2]"
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(5,4,2,0.72) 0%, rgba(5,4,2,0.5) 30%, rgba(5,4,2,0.22) 60%, transparent 90%)",
+        }}
+      />
+
       <div className="editorial-container relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 22 }}
@@ -67,7 +78,7 @@ const FinalCTA = () => {
             an auditable governance layer.
           </h2>
 
-          <p className="mt-12 max-w-2xl text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-switzer">
+          <p className="mt-12 max-w-2xl text-[15px] md:text-[17px] leading-[1.65] text-[#D4CABA] font-switzer" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.55)" }}>
             Bring your messiest regulated workflow. We will return it as a
             living, attested, replayable operating system. Four design
             partners onboarded per quarter.

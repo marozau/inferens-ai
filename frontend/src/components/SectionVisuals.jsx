@@ -321,23 +321,49 @@ function build_roadmap(SP) {
 function build_ignite(SP) {
   const sc = new THREE.Scene();
   const g = new THREE.Group(); sc.add(g);
-  const N = 3000, R = 3.4;
+  const N = 4500, R = 3.6;
   const tg = new Float32Array(N * 3), ch = new Float32Array(N * 3), pos = new Float32Array(N * 3);
+  // Pre-compute per-particle hot colour from radius — white-gold core → orange limb
+  const colors = new Float32Array(N * 3);
+  const sizes = new Float32Array(N);
+  const core = [1.0, 0.96, 0.78];
+  const body = [1.0, 0.72, 0.30];
+  const limb = [1.0, 0.42, 0.14];
+  const m3 = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
   for (let i = 0; i < N; i++) {
     const u = Math.random() * 2 - 1, th = Math.random() * 6.283, s = Math.sqrt(1 - u * u);
     const r = R * Math.pow(Math.random(), 0.42);
     tg[i * 3] = s * Math.cos(th) * r; tg[i * 3 + 1] = u * r; tg[i * 3 + 2] = s * Math.sin(th) * r;
+    const t = r / R;
+    const col = t < 0.5 ? m3(core, body, t * 2) : m3(body, limb, (t - 0.5) * 2);
+    colors[i * 3] = col[0]; colors[i * 3 + 1] = col[1]; colors[i * 3 + 2] = col[2];
+    sizes[i] = 0.05 + Math.pow(Math.random(), 2.5) * 0.18;
     let x, y, z, q;
     do { x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; z = Math.random() * 2 - 1; q = x * x + y * y + z * z; } while (q > 1);
     const sp = 7 + Math.random() * 5;
     ch[i * 3] = x * sp; ch[i * 3 + 1] = y * sp; ch[i * 3 + 2] = z * sp;
   }
   pos.set(ch);
-  const p = ptsFrom(pos, SP, COL.gold, 0.13); g.add(p);
-  const corona = sprite(sc, 0xff9a40, R * 3.4); corona.mesh.material.opacity = 0; g.add(corona.mesh);
-  const core = sprite(sc, 0xffeed0, R * 1.7); core.mesh.material.opacity = 0; g.add(core.mesh);
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  pGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  pGeo.setAttribute("size", new THREE.BufferAttribute(sizes, 1));
+  const pMat2 = new THREE.PointsMaterial({
+    size: 0.13,
+    map: SP,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+  const p = new THREE.Points(pGeo, pMat2); g.add(p);
+  const corona = sprite(sc, 0xff9a40, R * 3.6); corona.mesh.material.opacity = 0; g.add(corona.mesh);
+  const core_s = sprite(sc, 0xffeed0, R * 1.8); core_s.mesh.material.opacity = 0; g.add(core_s.mesh);
+  const innerCore = sprite(sc, 0xfff5dc, R * 0.9); innerCore.mesh.material.opacity = 0; g.add(innerCore.mesh);
   let st = performance.now();
-  const api = {
+  return {
     scene: sc, cam: makeCam(10), group: g,
     replay: () => { st = performance.now(); },
     update: (t) => {
@@ -348,15 +374,29 @@ function build_ignite(SP) {
         for (let i = 0; i < N * 3; i++) a[i] = ch[i] + (tg[i] - ch[i]) * e;
         p.geometry.attributes.position.needsUpdate = true;
       }
-      const pl = 1 + Math.sin(t * 0.5) * 0.04;
-      corona.mesh.material.opacity = e * 0.55 * (0.9 + 0.1 * Math.sin(t * 0.8));
-      corona.mesh.scale.setScalar(R * 3.2 * pl);
-      core.mesh.material.opacity = e * 0.75;
-      core.mesh.scale.setScalar(R * 1.6 * pl);
+      // Subtle convective wobble after ignition keeps the sphere alive
+      if (e > 0.8) {
+        const a = p.geometry.attributes.position.array;
+        const wob = 0.012 * (e - 0.8) * 5;
+        for (let i = 0; i < N; i++) {
+          const k = i * 3;
+          a[k]     = tg[k]     + Math.sin(t * 0.9 + i * 0.13) * wob;
+          a[k + 1] = tg[k + 1] + Math.sin(t * 0.8 + i * 0.17) * wob;
+          a[k + 2] = tg[k + 2] + Math.sin(t * 0.7 + i * 0.11) * wob;
+        }
+        p.geometry.attributes.position.needsUpdate = true;
+      }
+      const pl = 1 + Math.sin(t * 0.5) * 0.045;
+      const shimmer = 0.9 + 0.1 * Math.sin(t * 0.8);
+      corona.mesh.material.opacity = e * 0.55 * shimmer;
+      corona.mesh.scale.setScalar(R * 3.4 * pl);
+      core_s.mesh.material.opacity = e * 0.78;
+      core_s.mesh.scale.setScalar(R * 1.7 * pl);
+      innerCore.mesh.material.opacity = e * 0.65 * (0.92 + 0.08 * Math.sin(t * 1.4));
+      innerCore.mesh.scale.setScalar(R * 0.85 * pl);
       g.rotation.y += 0.0016;
     },
   };
-  return api;
 }
 
 const BUILDERS = {

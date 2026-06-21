@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Mail, Calendar } from "lucide-react";
 import MagneticButton from "@/components/MagneticButton";
 import { VizPanel } from "@/components/SectionVisuals";
+import inferensMark from "@/assets/inferens-mark.svg";
 
 /**
  * FinalCTA — the closing section.
@@ -111,15 +112,29 @@ const FinalCTA = () => {
         {/* Footer base */}
         <div className="mt-28 pt-12 border-t border-[rgba(201,168,106,0.12)] grid grid-cols-12 gap-y-10 gap-x-6">
           <div className="col-span-12 md:col-span-5">
-            <span
-              className="font-zodiak text-[28px] text-[#F1EADD]"
-              style={{ fontWeight: 500 }}
-            >
-              Inferens<span className="text-[#FFB454]">.</span>
-              <span className="font-mono text-[14px] text-[#8C8270] align-middle">
-                ai
+            <div className="flex items-center gap-3">
+              <img
+                src={inferensMark}
+                alt="Inferens"
+                width="44"
+                height="44"
+                className="rounded-[9px] select-none"
+                draggable="false"
+                data-testid="footer-logo-mark"
+              />
+              <span
+                className="font-zodiak text-[28px] text-[#F1EADD]"
+                style={{ fontWeight: 500 }}
+              >
+                Inferens<span className="text-[#FFB454]">.</span>
+                <span className="font-mono text-[14px] text-[#8C8270] align-middle">
+                  ai
+                </span>
               </span>
-            </span>
+            </div>
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[#5A5345]">
+              The self-evolving agent
+            </p>
             <p className="mt-4 text-[13px] leading-[1.6] text-[#8C8270] max-w-sm font-switzer">
               Inferens is the agent. Inferens.ai is the system. Made quietly in
               Zürich and New York for operators who refuse chaos.

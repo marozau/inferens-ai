@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import inferensMark from "@/assets/inferens-mark.svg";
 
 const navItems = [
   { id: "evolution", label: "The Loop", href: "#evolution" },
@@ -123,25 +124,15 @@ const Header = () => {
 };
 
 const LogoMark = () => (
-  <svg
-    width="28"
-    height="28"
-    viewBox="0 0 32 32"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className="text-amber-400"
-  >
-    <circle cx="16" cy="16" r="15" stroke="currentColor" strokeWidth="0.75" />
-    <circle cx="16" cy="16" r="3" fill="currentColor" />
-    <circle cx="5" cy="8" r="1.4" fill="white" />
-    <circle cx="27" cy="9" r="1.4" fill="white" />
-    <circle cx="6" cy="24" r="1.4" fill="white" />
-    <circle cx="26" cy="24" r="1.4" fill="white" />
-    <line x1="5" y1="8" x2="16" y2="16" stroke="white" strokeWidth="0.5" />
-    <line x1="27" y1="9" x2="16" y2="16" stroke="white" strokeWidth="0.5" />
-    <line x1="6" y1="24" x2="16" y2="16" stroke="white" strokeWidth="0.5" />
-    <line x1="26" y1="24" x2="16" y2="16" stroke="white" strokeWidth="0.5" />
-  </svg>
+  <img
+    src={inferensMark}
+    alt="Inferens"
+    width="32"
+    height="32"
+    className="rounded-[7px] select-none"
+    draggable="false"
+    data-testid="logo-mark"
+  />
 );
 
 export default Header;

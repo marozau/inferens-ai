@@ -12,10 +12,15 @@ const navItems = [
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      setCompact(y > 200);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -36,16 +41,29 @@ const Header = () => {
         <a
           href="#"
           data-testid="logo-link"
+          aria-label="Inferens.ai home"
           className="flex items-center gap-2 group flex-shrink-0"
         >
           <LogoMark />
-          <span className="font-display text-[22px] tracking-tight text-white">
+          <motion.span
+            data-testid="logo-wordmark"
+            animate={{
+              opacity: compact ? 0 : 1,
+              x: compact ? -6 : 0,
+              width: compact ? 0 : "auto",
+              marginLeft: compact ? -8 : 0,
+            }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            style={{ overflow: "hidden", whiteSpace: "nowrap", display: "inline-block" }}
+            className="font-display text-[22px] tracking-tight text-white"
+            aria-hidden={compact ? "true" : "false"}
+          >
             Inferens
             <span className="text-amber-400">.</span>
             <span className="font-mono text-[13px] text-zinc-400 align-middle">
               ai
             </span>
-          </span>
+          </motion.span>
         </a>
 
         <nav className="hidden lg:flex items-center gap-10">

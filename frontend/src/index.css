@@ -54,6 +54,28 @@ html.has-custom-cursor * {
   font-feature-settings: "ss01";
 }
 
+/*
+ * Headline-only Zodiak treatment.
+ * Lights up Zodiak's stylistic alternates the way luxury type studios do —
+ *   ss02 → single-storey 'a' (more refined, less workhorse)
+ *   ss03 → narrow 'g' (cleaner descender, less novelty)
+ *   dlig → discretionary ligatures (st, ct — sells the italic accents)
+ *   liga + calt → contextual / standard ligatures
+ *   kern → proper kerning at display sizes
+ * Apply alongside .font-zodiak only on H1/H2 hero-sized headlines.
+ */
+.font-headline {
+  font-feature-settings:
+    "ss01",
+    "ss02",
+    "ss03",
+    "dlig",
+    "liga",
+    "calt",
+    "kern";
+  font-variant-numeric: lining-nums proportional-nums;
+}
+
 .font-switzer {
   font-family: "Switzer", system-ui, sans-serif;
 }

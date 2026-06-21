@@ -93,7 +93,7 @@ const Hero = () => {
           <div className="col-span-12 lg:col-span-9">
             <h1
               data-testid="hero-heading"
-              className="font-zodiak text-balance text-[52px] sm:text-[78px] md:text-[104px] lg:text-[132px] leading-[0.94] tracking-[-0.002em] text-[#F1EADD]"
+              className="font-zodiak font-headline text-balance text-[52px] sm:text-[78px] md:text-[104px] lg:text-[132px] leading-[0.94] tracking-[-0.002em] text-[#F1EADD]"
               style={{
                 fontWeight: 400,
                 textShadow:

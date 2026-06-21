@@ -42,7 +42,7 @@ const FinalCTA = () => {
 
           <h2
             data-testid="final-pitch"
-            className="font-zodiak text-balance text-[44px] sm:text-[64px] md:text-[88px] lg:text-[108px] leading-[1.02] tracking-[-0.006em] text-[#F1EADD] max-w-[24ch]"
+            className="font-zodiak font-headline text-balance text-[44px] sm:text-[64px] md:text-[88px] lg:text-[108px] leading-[1.02] tracking-[-0.006em] text-[#F1EADD] max-w-[24ch]"
             style={{
               fontWeight: 400,
               textShadow:

@@ -22,7 +22,7 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--txt);
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-family: "Switzer", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -44,22 +44,22 @@ html.has-custom-cursor * {
 }
 
 .font-display {
-  font-family: "Playfair Display", "Times New Roman", serif;
+  font-family: "Zodiak", "Playfair Display", serif;
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.012em;
 }
 
 .font-cormorant {
-  font-family: "Cormorant Garamond", "Playfair Display", serif;
+  font-family: "Zodiak", "Playfair Display", serif;
   font-feature-settings: "ss01";
 }
 
 .font-tight {
-  font-family: "Inter Tight", system-ui, sans-serif;
+  font-family: "Switzer", system-ui, sans-serif;
 }
 
 .font-mono {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-family: "Geist Mono", ui-monospace, monospace;
 }
 
 .text-balance {
@@ -233,7 +233,7 @@ html.lenis body {
 
 /* Editorial label */
 .section-label {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "Geist Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.28em;
   text-transform: uppercase;

@@ -70,8 +70,8 @@ const WorkflowTransform = () => {
             <span className="h-px w-24 bg-gradient-to-r from-[#C9A86A] to-transparent" />
           </div>
           <h2
-            className="font-cormorant text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.01em] text-[#F1EADD]"
-            style={{ fontWeight: 300 }}
+            className="font-cormorant text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
+            style={{ fontWeight: 400 }}
           >
             From a prompt to a{" "}
             <span className="italic text-[#FFB454]" style={{ fontWeight: 500 }}>

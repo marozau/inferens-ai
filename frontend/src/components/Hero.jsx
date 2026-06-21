@@ -93,9 +93,9 @@ const Hero = () => {
           <div className="col-span-12 lg:col-span-9">
             <h1
               data-testid="hero-heading"
-              className="font-cormorant text-balance text-[52px] sm:text-[78px] md:text-[104px] lg:text-[132px] leading-[0.94] tracking-[-0.005em] text-[#F1EADD]"
+              className="font-cormorant text-balance text-[52px] sm:text-[78px] md:text-[104px] lg:text-[132px] leading-[0.94] tracking-[-0.002em] text-[#F1EADD]"
               style={{
-                fontWeight: 300,
+                fontWeight: 400,
                 textShadow:
                   "0 2px 40px rgba(0,0,0,0.7), 0 1px 4px rgba(0,0,0,0.5)",
               }}

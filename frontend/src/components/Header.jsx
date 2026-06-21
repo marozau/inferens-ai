@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import inferensMark from "@/assets/inferens-mark.svg";
@@ -13,24 +13,48 @@ const navItems = [
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [compact, setCompact] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const lastYRef = useRef(0);
 
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
+      const last = lastYRef.current;
+      const delta = y - last;
+
       setScrolled(y > 24);
       setCompact(y > 200);
+
+      // Hide on scroll-down past 240px, show on scroll-up.
+      // 6px deadband prevents jitter on trackpad/inertia.
+      if (Math.abs(delta) > 6) {
+        if (delta > 0 && y > 240) {
+          setHidden(true);
+        } else if (delta < 0) {
+          setHidden(false);
+        }
+        lastYRef.current = y;
+      }
+
+      // Always show near the top.
+      if (y < 80) setHidden(false);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // When the mobile menu opens, force header visible so user can close it.
+  useEffect(() => {
+    if (open) setHidden(false);
+  }, [open]);
+
   return (
     <motion.header
       data-testid="nav-header"
       initial={{ y: -24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      animate={{ y: hidden ? -90 : 0, opacity: 1 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
           ? "backdrop-blur-xl bg-[#09090b]/70 border-b border-white/5"

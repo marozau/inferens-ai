@@ -32,11 +32,11 @@ const Header = () => {
           : "bg-transparent"
       }`}
     >
-      <div className="editorial-container flex items-center justify-between h-[72px]">
+      <div className="editorial-container flex items-center justify-between gap-4 h-[72px]">
         <a
           href="#"
           data-testid="logo-link"
-          className="flex items-center gap-2 group"
+          className="flex items-center gap-2 group flex-shrink-0"
         >
           <LogoMark />
           <span className="font-display text-[22px] tracking-tight text-white">
@@ -61,24 +61,25 @@ const Header = () => {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-shrink-0">
           <a
             href="#interaction"
             data-testid="nav-secondary-cta"
-            className="hidden md:inline-flex font-mono text-[12px] uppercase tracking-[0.22em] text-zinc-400 hover:text-white transition-colors"
+            className="hidden md:inline-flex font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400 hover:text-white transition-colors px-1"
           >
             Sign in
           </a>
           <a
             href="#contact"
             data-testid="nav-cta-button"
-            className="group relative inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/15 hover:border-amber-400/60 transition-all duration-500 bg-white/0 hover:bg-white/[0.03]"
+            className="group relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 hover:border-amber-400/60 transition-all duration-500 bg-white/0 hover:bg-white/[0.03]"
           >
-            <span className="font-mono text-[12px] uppercase tracking-[0.18em] text-white">
-              Request access
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white">
+              <span className="hidden sm:inline">Request access</span>
+              <span className="sm:hidden">Access</span>
             </span>
             <ArrowUpRight
-              size={14}
+              size={12}
               strokeWidth={1.5}
               className="text-amber-400 group-hover:rotate-45 transition-transform duration-500"
             />
@@ -90,7 +91,7 @@ const Header = () => {
             className="lg:hidden p-2 rounded-full border border-white/10 text-zinc-300"
             aria-label="Toggle menu"
           >
-            {open ? <X size={16} /> : <Menu size={16} />}
+            {open ? <X size={14} /> : <Menu size={14} />}
           </button>
         </div>
       </div>

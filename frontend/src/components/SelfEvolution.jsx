@@ -134,7 +134,7 @@ const Card = ({ c, i }) => {
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -3 }}
-      className="group relative bg-[#0A0805] p-7 md:p-10 flex flex-col gap-5 min-h-[260px] transition-colors duration-500 hover:bg-[#0D0A06]"
+      className="group relative bg-[#0A0805]/80 backdrop-blur-md p-7 md:p-10 flex flex-col gap-5 min-h-[260px] transition-colors duration-500 hover:bg-[#0D0A06]/85"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">

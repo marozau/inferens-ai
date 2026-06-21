@@ -98,7 +98,7 @@ const Profiles = () => {
         {/* Profile tabs + card */}
         <div className="grid grid-cols-12 gap-px rounded-[2px] overflow-hidden">
           {/* tabs column */}
-          <div className="col-span-12 md:col-span-4 bg-[#0A0805] divide-y divide-[rgba(201,168,106,0.1)]">
+          <div className="col-span-12 md:col-span-4 bg-[#0A0805]/80 backdrop-blur-md divide-y divide-[rgba(201,168,106,0.1)]">
             {PROFILES.map((p) => {
               const Icon = p.icon;
               const isActive = active === p.id;
@@ -110,8 +110,8 @@ const Profiles = () => {
                   onClick={() => setActive(p.id)}
                   className={`w-full text-left p-6 md:p-7 flex items-center gap-4 transition-all duration-500 ${
                     isActive
-                      ? "bg-[#0F0B07] border-l-2 border-l-[#FFB454]"
-                      : "border-l-2 border-l-transparent hover:bg-[#0C0905]"
+                      ? "bg-[#0F0B07]/85 border-l-2 border-l-[#FFB454]"
+                      : "border-l-2 border-l-transparent hover:bg-[#0C0905]/70"
                   }`}
                 >
                   <span
@@ -156,7 +156,7 @@ const Profiles = () => {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="col-span-12 md:col-span-8 bg-[#070502] p-7 md:p-10 flex flex-col"
+            className="col-span-12 md:col-span-8 bg-[#070502]/72 backdrop-blur-md p-7 md:p-10 flex flex-col"
             data-testid={`profile-detail-${profile.id}`}
           >
             <div className="flex items-center gap-3 mb-6">

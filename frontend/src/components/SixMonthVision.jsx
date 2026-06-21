@@ -74,9 +74,9 @@ const SixMonthVision = () => {
         </div>
 
         {/* Two-column comparison table */}
-        <div className="rounded-[2px] bg-[#0A0805] overflow-hidden">
+        <div className="rounded-[2px] bg-[#0A0805]/80 backdrop-blur-md overflow-hidden">
           {/* header */}
-          <div className="grid grid-cols-12 px-6 md:px-8 py-4 border-b border-[rgba(201,168,106,0.16)] bg-[#050402]">
+          <div className="grid grid-cols-12 px-6 md:px-8 py-4 border-b border-[rgba(201,168,106,0.16)] bg-[#050402]/72">
             <div className="col-span-3">
               <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#8C8270]">
                 Capability
@@ -111,7 +111,7 @@ const Row = ({ r, i }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.7, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
-      className="grid grid-cols-12 px-6 md:px-8 py-6 md:py-7 border-b border-[rgba(201,168,106,0.08)] last:border-b-0 hover:bg-[#0D0A06] transition-colors duration-500 items-start gap-y-3"
+      className="grid grid-cols-12 px-6 md:px-8 py-6 md:py-7 border-b border-[rgba(201,168,106,0.08)] last:border-b-0 hover:bg-[#0D0A06]/40 transition-colors duration-500 items-start gap-y-3"
     >
       <div className="col-span-12 md:col-span-3">
         <h3

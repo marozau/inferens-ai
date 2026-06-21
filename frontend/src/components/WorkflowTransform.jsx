@@ -139,7 +139,7 @@ const Step = ({ s, i, last }) => {
         delay: i * 0.08,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="group relative bg-[#0A0805] p-6 md:p-7 flex flex-col gap-4 min-h-[280px] transition-colors duration-500 hover:bg-[#0D0A06]"
+      className="group relative bg-[#0A0805]/80 backdrop-blur-md p-6 md:p-7 flex flex-col gap-4 min-h-[280px] transition-colors duration-500 hover:bg-[#0D0A06]/85"
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C9A86A]">
@@ -179,7 +179,7 @@ const Aside = ({ label, title, body, testid }) => (
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-60px" }}
     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-    className="rounded-[2px] bg-[#0A0805] p-7 md:p-8"
+    className="rounded-[2px] bg-[#0A0805]/80 backdrop-blur-md p-7 md:p-8"
   >
     <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#C9A86A]">
       {label}

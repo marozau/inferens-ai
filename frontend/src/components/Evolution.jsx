@@ -101,7 +101,7 @@ const Stage = ({ stage, index }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      className="relative pl-16 md:pl-24"
+      className="relative pl-10 md:pl-24"
     >
       {/* node */}
       <div className="absolute left-0 md:left-4 top-1 flex items-center justify-center">
@@ -111,7 +111,7 @@ const Stage = ({ stage, index }) => {
         </span>
       </div>
 
-      <div className="grid grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-12 gap-4 md:gap-8 items-start">
         <div className="col-span-12 md:col-span-3">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-500 mb-2">
             Stage {stage.n}

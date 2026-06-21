@@ -174,11 +174,11 @@ const Hero = () => {
               className="mt-14 flex flex-col sm:flex-row items-start sm:items-center gap-5"
             >
               <MagneticButton
-                href="#interaction"
+                href="#evolution"
                 testid="hero-cta-primary"
                 variant="primary"
               >
-                Simulate the agent
+                See the loop
               </MagneticButton>
 
               <MagneticButton

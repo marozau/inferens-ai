@@ -3,10 +3,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 
 const navItems = [
-  { id: "interaction", label: "Platform", href: "#interaction" },
-  { id: "architecture", label: "Architecture", href: "#architecture" },
-  { id: "evolution", label: "Evolution", href: "#evolution" },
-  { id: "industries", label: "Industries", href: "#industries" },
+  { id: "evolution", label: "The Loop", href: "#evolution" },
+  { id: "memory", label: "Memory", href: "#memory" },
+  { id: "workflows", label: "Workflows", href: "#workflows" },
+  { id: "compliance", label: "Compliance", href: "#compliance" },
 ];
 
 const Header = () => {

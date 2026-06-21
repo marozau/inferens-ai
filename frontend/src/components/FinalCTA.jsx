@@ -96,21 +96,21 @@ const FinalCTA = () => {
 
           {/* trust micro-row */}
           <div className="mt-14 flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5A5345] whitespace-nowrap">
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#8C8270] whitespace-nowrap">
               In review with
             </span>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#8C8270]">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#A19684]">
               <span>Two G-SIB banks</span>
-              <span className="text-[#3A352B]">·</span>
+              <span className="text-[#5A5345]">·</span>
               <span>One AI-Act notified body</span>
-              <span className="text-[#3A352B]">·</span>
+              <span className="text-[#5A5345]">·</span>
               <span>One Magic Circle law firm</span>
             </div>
           </div>
         </motion.div>
 
         {/* Footer base */}
-        <div className="mt-28 pt-12 border-t border-[rgba(201,168,106,0.12)] grid grid-cols-12 gap-y-10 gap-x-6">
+        <div className="mt-28 pt-12 border-t border-[rgba(201,168,106,0.12)] grid grid-cols-12 gap-y-10 gap-x-6" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
           <div className="col-span-12 md:col-span-5">
             <div className="flex items-center gap-3">
               <img
@@ -127,15 +127,15 @@ const FinalCTA = () => {
                 style={{ fontWeight: 500 }}
               >
                 Inferens<span className="text-[#FFB454]">.</span>
-                <span className="font-mono text-[14px] text-[#8C8270] align-middle">
+                <span className="font-mono text-[14px] text-[#A19684] align-middle">
                   ai
                 </span>
               </span>
             </div>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[#5A5345]">
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[#8C8270]">
               The self-evolving agent
             </p>
-            <p className="mt-4 text-[13px] leading-[1.6] text-[#8C8270] max-w-sm font-switzer">
+            <p className="mt-4 text-[13px] leading-[1.6] text-[#B7AE9C] max-w-sm font-switzer">
               Inferens is the agent. Inferens.ai is the system. Made quietly in
               Zürich and New York for operators who refuse chaos.
             </p>
@@ -160,11 +160,11 @@ const FinalCTA = () => {
           />
         </div>
 
-        <div className="mt-14 pt-8 border-t border-[rgba(201,168,106,0.12)] flex flex-col md:flex-row md:items-center md:justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.22em]">
-          <span className="text-[#5A5345]">
+        <div className="mt-14 pt-8 border-t border-[rgba(201,168,106,0.12)] flex flex-col md:flex-row md:items-center md:justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.22em]" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
+          <span className="text-[#8C8270]">
             © 2025 Inferens Systems · All rights reserved
           </span>
-          <span className="text-[#8C8270]">
+          <span className="text-[#A19684]">
             You retain full ownership of your models, data, and IP
           </span>
         </div>
@@ -175,7 +175,7 @@ const FinalCTA = () => {
 
 const FooterCol = ({ title, links }) => (
   <div className="col-span-6 md:col-span-2 lg:col-span-2 md:col-start-auto">
-    <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#5A5345] mb-5">
+    <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#8C8270] mb-5">
       {title}
     </div>
     <ul className="space-y-3">

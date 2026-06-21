@@ -453,7 +453,7 @@ const ChaosToOrder = () => {
           ))}
         </div>
 
-        <div className="absolute bottom-24 right-6 md:right-12 flex flex-col items-end gap-2 mix-blend-difference">
+        <div className="hidden md:flex absolute bottom-24 right-6 md:right-12 flex-col items-end gap-2 mix-blend-difference">
           <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
             Scroll
           </span>

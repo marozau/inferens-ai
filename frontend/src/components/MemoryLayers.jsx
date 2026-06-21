@@ -23,7 +23,7 @@ const TIERS = [
     title: "Semantic",
     tech: "Mem0 · Qdrant",
     body: "Durable facts about you, your environment, your conventions. Injected into every turn — never re-prompted.",
-    eg: "Hermes already knows your house style for memos. You shouldn't have to say it twice.",
+    eg: "Inferens already knows your house style for memos. You shouldn't have to say it twice.",
   },
   {
     id: "procedural",

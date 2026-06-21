@@ -20,7 +20,7 @@ const CARDS = [
     kicker: "Compound learning",
     title: "Solve once. Reuse forever.",
     body:
-      "When Hermes solves a hard problem, it autonomously extracts the approach into a versioned SKILL.md. Next time a similar task lands, the skill loads automatically.",
+      "When Inferens solves a hard problem, it autonomously extracts the approach into a versioned SKILL.md. Next time a similar task lands, the skill loads automatically.",
     proof: "129k stars of validation on the underlying loop.",
   },
   {
@@ -74,7 +74,7 @@ const SelfEvolution = () => {
             >
               Most agents reset.<br />
               <span className="italic text-[#FFB454]" style={{ fontWeight: 500 }}>
-                Hermes
+                Inferens
               </span>{" "}
               compounds.
             </h2>

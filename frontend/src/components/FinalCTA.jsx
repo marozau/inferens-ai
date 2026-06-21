@@ -119,7 +119,7 @@ const FinalCTA = () => {
               </span>
             </span>
             <p className="mt-4 text-[13px] leading-[1.6] text-[#8C8270] max-w-sm font-tight">
-              Hermes is the agent. Inferens is the system. Made quietly in
+              Inferens is the agent. Inferens.ai is the system. Made quietly in
               Zürich and New York for operators who refuse chaos.
             </p>
           </div>

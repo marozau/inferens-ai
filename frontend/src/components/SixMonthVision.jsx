@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 /**
  * SixMonthVision — section 06.
- * The trajectory. Two columns: where Hermes is now vs six months out.
+ * The trajectory. Two columns: where Inferens is now vs six months out.
  */
 const ROWS = [
   {

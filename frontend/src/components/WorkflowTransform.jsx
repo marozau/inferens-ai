@@ -25,7 +25,7 @@ const STEPS = [
   {
     n: "02",
     icon: FileText,
-    title: "Hermes writes the skill",
+    title: "Inferens writes the skill",
     body: "Procedure, commands, pitfalls, verification criteria — all extracted into SKILL.md.",
     eg: "Versioned. Diff-able. Reviewable.",
   },
@@ -78,7 +78,7 @@ const WorkflowTransform = () => {
             . In five steps.
           </h2>
           <p className="mt-7 text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-tight max-w-2xl">
-            Every chat tool dies at the prompt boundary. Hermes treats the
+            Every chat tool dies at the prompt boundary. Inferens treats the
             prompt as a draft and the skill as the contract — then puts the
             skill on a cron.
           </p>

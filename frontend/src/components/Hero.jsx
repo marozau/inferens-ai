@@ -1,173 +1,187 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown } from "lucide-react";
 import ChaosToOrderGraph from "@/components/ChaosToOrderGraph";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.9,
-      delay: 0.1 + i * 0.12,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  }),
-};
+import { RevealText } from "@/components/AnimatedNumber";
+import AnimatedNumber from "@/components/AnimatedNumber";
+import MagneticButton from "@/components/MagneticButton";
 
 const Hero = () => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.3]);
+  const graphScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
+
   return (
     <section
+      ref={ref}
       data-testid="hero-section"
-      className="relative pt-32 pb-24 md:pt-40 md:pb-32 overflow-hidden"
+      className="relative min-h-screen pt-36 md:pt-44 pb-24 md:pb-32 overflow-hidden"
     >
       {/* Background graph (chaos -> order) */}
-      <div
+      <motion.div
+        style={{ scale: graphScale }}
         className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
         data-testid="hero-graph-bg"
       >
-        <div className="absolute inset-0 opacity-[0.55]">
-          <ChaosToOrderGraph width={900} height={900} nodeCount={60} />
+        <div className="absolute inset-0 opacity-[0.6]">
+          <ChaosToOrderGraph width={1100} height={1100} nodeCount={70} />
         </div>
-        {/* Radial vignette mask */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(9,9,11,0.65)_55%,#09090b_85%)]" />
-        {/* Bottom hard fade into next section */}
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#09090b]" />
-      </div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(9,9,11,0.55)_45%,#09090b_85%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-60 bg-gradient-to-b from-transparent to-[#09090b]" />
+      </motion.div>
 
-      <div className="editorial-container relative z-10">
+      {/* Parallax content */}
+      <motion.div
+        style={{ y: heroY, opacity: heroOpacity }}
+        className="editorial-container relative z-10"
+      >
         {/* Eyebrow */}
         <motion.div
-          custom={0}
-          variants={fadeUp}
-          initial="hidden"
-          animate="show"
-          className="flex items-center gap-4 mb-12"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          className="flex items-center gap-4 mb-14"
         >
           <span className="inline-flex h-2 w-2 rounded-full bg-amber-400 node-pulse" />
-          <span
-            className="section-label"
-            data-testid="hero-eyebrow"
-          >
+          <span className="section-label" data-testid="hero-eyebrow">
             v0.4 · Agentic OS for regulated operations
+          </span>
+          <span className="flex-1 hidden md:block divider-line" />
+          <span className="hidden md:inline section-label">
+            Zürich / New York
           </span>
         </motion.div>
 
-        <div className="grid grid-cols-12 gap-y-12">
-          {/* Headline column */}
+        <div className="grid grid-cols-12 gap-y-14 lg:gap-x-10">
+          {/* Headline */}
           <div className="col-span-12 lg:col-span-8">
-            <motion.h1
+            <h1
               data-testid="hero-heading"
-              custom={1}
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="font-display text-balance text-[44px] leading-[1.02] tracking-tight sm:text-[64px] md:text-[84px] lg:text-[112px] text-white"
+              className="font-display text-balance text-[52px] sm:text-[78px] md:text-[104px] lg:text-[140px] leading-[0.92] tracking-[-0.03em] text-white"
             >
-              Tame{" "}
-              <span className="italic font-normal text-zinc-300">
-                the chaos
-              </span>{" "}
-              of <br className="hidden md:block" />
-              regulatory{" "}
-              <span className="relative">
-                operations
-                <svg
+              <span className="block">
+                <RevealText delay={0.2}>Tame</RevealText>{" "}
+                <RevealText
+                  delay={0.4}
+                  className="italic font-normal text-zinc-300"
+                >
+                  the chaos
+                </RevealText>
+              </span>
+              <span className="block mt-2">
+                <RevealText delay={0.7}>of regulatory</RevealText>
+              </span>
+              <span className="block mt-2 relative">
+                <RevealText delay={1.0}>operations.</RevealText>
+                <motion.svg
+                  initial={{ opacity: 0, pathLength: 0 }}
+                  animate={{ opacity: 1, pathLength: 1 }}
+                  transition={{
+                    delay: 1.8,
+                    duration: 1.6,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   aria-hidden
-                  viewBox="0 0 300 14"
-                  className="absolute -bottom-3 left-0 w-full h-3 text-amber-400/70"
+                  viewBox="0 0 600 18"
+                  className="absolute -bottom-3 left-0 w-[78%] md:w-[60%] h-3 text-amber-400/80"
                   preserveAspectRatio="none"
                 >
-                  <path
-                    d="M2 10 C 80 2, 160 14, 298 6"
+                  <motion.path
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{
+                      delay: 1.8,
+                      duration: 1.6,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    d="M2 12 C 140 2, 320 18, 598 6"
                     stroke="currentColor"
-                    strokeWidth="1"
+                    strokeWidth="1.2"
                     fill="none"
                   />
-                </svg>
+                </motion.svg>
               </span>
-              .
-            </motion.h1>
+            </h1>
 
             <motion.p
-              custom={2}
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="mt-10 max-w-2xl text-zinc-400 text-base md:text-lg leading-relaxed"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: 1.6,
+                duration: 1.1,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="mt-14 max-w-2xl text-zinc-400 text-base md:text-lg leading-relaxed"
               data-testid="hero-subheading"
             >
-              Inferens is an agentic platform that <em className="text-white not-italic">learns your compliance workflows</em>, infers
-              context across thousands of documents, and orchestrates operations
-              into structured, auditable order — for finance, legal, and
-              AI-regulated industries.
+              Inferens is an agentic platform that{" "}
+              <em className="text-white not-italic">learns your compliance workflows</em>,
+              infers context across thousands of documents, and orchestrates
+              operations into structured, auditable order — for finance, legal,
+              and AI-regulated industries.
             </motion.p>
 
             <motion.div
-              custom={3}
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="mt-12 flex flex-col sm:flex-row items-start sm:items-center gap-5"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: 1.9,
+                duration: 1.0,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="mt-14 flex flex-col sm:flex-row items-start sm:items-center gap-5"
             >
-              <a
+              <MagneticButton
                 href="#interaction"
-                data-testid="hero-cta-primary"
-                className="group relative inline-flex items-center gap-3 px-6 py-4 rounded-full bg-amber-400 text-zinc-950 hover:bg-amber-300 transition-all duration-500"
+                testid="hero-cta-primary"
+                variant="primary"
               >
-                <span className="font-mono text-[12px] uppercase tracking-[0.2em]">
-                  Simulate the agent
-                </span>
-                <ArrowUpRight
-                  size={16}
-                  strokeWidth={1.75}
-                  className="group-hover:rotate-45 transition-transform duration-500"
-                />
-              </a>
+                Simulate the agent
+              </MagneticButton>
 
-              <a
-                href="#evolution"
-                data-testid="hero-cta-secondary"
-                className="group inline-flex items-center gap-3 px-6 py-4 rounded-full border border-white/15 hover:border-white/40 transition-all duration-500"
+              <MagneticButton
+                href="#chaos-to-order"
+                testid="hero-cta-secondary"
+                variant="secondary"
+                icon={false}
               >
-                <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-white">
-                  How it learns
-                </span>
-                <ArrowDown
-                  size={16}
-                  strokeWidth={1.5}
-                  className="text-zinc-400 group-hover:translate-y-0.5 transition-transform duration-500"
-                />
-              </a>
+                How it learns
+                <ArrowDown size={16} strokeWidth={1.5} />
+              </MagneticButton>
             </motion.div>
           </div>
 
-          {/* Metrics column */}
+          {/* Metrics */}
           <motion.aside
-            custom={4}
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.3, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
             className="col-span-12 lg:col-span-4 lg:pl-12 lg:border-l border-white/5"
           >
-            <div className="flex flex-col gap-10 lg:pt-4">
+            <div className="flex flex-col gap-12 lg:pt-2">
               <Metric
                 label="Documents ingested / day"
-                value="14,802"
+                value={14802}
                 trend="+318% vs last quarter"
                 testid="metric-ingest"
               />
               <Metric
                 label="Knowledge edges formed"
-                value="2.1M"
+                value={2.1}
+                suffix="M"
                 trend="across 47 frameworks"
+                isFloat
                 testid="metric-edges"
               />
               <Metric
                 label="Mean time to control"
-                value="3m 12s"
+                customDisplay="3m 12s"
                 trend="from 9 hours, manual"
                 testid="metric-mttc"
               />
@@ -177,11 +191,10 @@ const Hero = () => {
 
         {/* Caption strip */}
         <motion.div
-          custom={5}
-          variants={fadeUp}
-          initial="hidden"
-          animate="show"
-          className="mt-24 flex items-center gap-6 text-zinc-500"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.2, duration: 1.4 }}
+          className="mt-28 flex items-center gap-6 text-zinc-500"
         >
           <span className="section-label">In trust by operators at</span>
           <div className="flex-1 divider-line" />
@@ -195,16 +208,36 @@ const Hero = () => {
             <span>Praxis Health</span>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 };
 
-const Metric = ({ label, value, trend, testid }) => (
+const Metric = ({
+  label,
+  value,
+  trend,
+  testid,
+  customDisplay,
+  isFloat,
+  suffix,
+}) => (
   <div data-testid={testid} className="flex flex-col gap-2">
     <span className="section-label">{label}</span>
     <span className="font-display text-5xl md:text-6xl text-white leading-none tracking-tight">
-      {value}
+      {customDisplay ? (
+        customDisplay
+      ) : (
+        <AnimatedNumber
+          value={value}
+          format={
+            isFloat
+              ? (v) => v.toFixed(1)
+              : (v) => Math.round(v).toLocaleString()
+          }
+          suffix={suffix || ""}
+        />
+      )}
     </span>
     <span className="font-mono text-[12px] text-amber-400/80 tracking-wide">
       {trend}

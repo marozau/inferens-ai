@@ -1,0 +1,32 @@
+{
+  "summary": "Iteration 2 frontend-only E2E testing of the luxury upgrade for Inferens.ai. All 11 review requirements pass. Verified all 30 data-testid elements (hero, chaos-to-order canvas + 5 stages + 5 markers, film-grain, cursor-ring/dot, demo, knowledge-graph, workflow-builder, evolution-timeline, industries, trust-badges, footer). Hero letter-reveal lands at y=0 for all 41 letters within ~3s. Metric counters resolve to final values: ingest=14,802, edges=2.1M, mttc=3m 12s (custom). Desktop cursor (1920x1080) renders and tracks mousemove (transform updates to translate3d(400px,400px,...)). Film grain overlay present. ChaosToOrder scroll cycle verified at 5 scroll depths — dominant stage transitions 0→1→2→4→4 as expected given the 520vh section (progress=scrollWithinSection/(sectionH-vh) → stage=floor(progress*5)). Smooth anchor scroll via Lenis works: clicking hero-cta-secondary lands chaos section top at 40px from viewport top (matches Lenis offset=-40). Zero JS console errors and zero pageerrors on desktop. Mobile (375x812) renders without JS errors and Hero typography fits; however a horizontal overflow (scrollWidth=440 vs 375) was detected, traced to the Evolution timeline (.pl-16 + grid gap-8) — pre-existing layout issue not introduced by iteration 2.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Evolution / timeline-step-*", "issue": "Horizontal overflow on 375px viewport: inner grid (col-span-12 inside li.pl-16 with gap-8) produces children at right=440px, causing 65px horizontal scroll. Pre-existing (not from iter 2), but recommend reducing pl-16 to pl-10 on mobile or shrinking gap-8 to gap-4 on sm.", "selector": "[data-testid^='timeline-step-']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: fix horizontal overflow in Evolution section on small viewports (reduce .pl-16 / gap-8 on mobile). Pre-existing — not introduced in this iteration."
+  ],
+  "critical_code_review_comments": [
+    "Cursor.jsx: touch detection uses 'ontouchstart' in window || navigator.maxTouchPoints > 0. Correct behavior — but in headless desktop Chrome shrunk to 375x812, neither is true, so cursor remains rendered. On real mobile devices it WILL correctly return null. Behavior is correct; testing limitation noted.",
+    "ChaosToOrder.jsx is 520vh — at sectionHeight - viewportHeight = 4536px scrollable. Stage indexing uses floor(scrollYProgress*5), so stage 3 has a narrow visible band (progress 0.60–0.80). Stage transitions remain visually smooth via opacity crossfade. Working as designed.",
+    "Lenis anchor interception in SmoothScroll.jsx properly hooks document-level click and respects offset:-40. Verified by CTA-secondary click landing chaos section top at exactly y=40px.",
+    "AnimatedNumber uses easeOutExpo + tabular-nums. No re-trigger on re-enter (once:true) — acceptable.",
+    "MagneticButton uses motion.a with href; clicks navigate via anchor + Lenis intercept. Works.",
+    "No window/DPR resize handling beyond ResizeObserver in chaos canvas — devicePixelRatio is captured once. Minor: rotating device or zoom changes won't update dpr until next mount."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100% on critical features (11/11 review requirements). 1 pre-existing mobile overflow noted as medium."},
+  "test_credentials": "N/A — no auth in app (test_credentials.md not consulted; not applicable).",
+  "seed_data_creation": "None — static page, no backend.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iteration 2 luxury upgrade verified end-to-end. Confirmed presence and behavior of: SmoothScroll (Lenis offset:-40 anchor scroll), Cursor (desktop only, tracks mousemove), ChaosToOrder (520vh, 5 stages, canvas, 520 particles), film-grain overlay, magnetic CTAs, letter-reveal H1 (41 letters animate to y=0), animated counters (14802 / 2.1M / 3m 12s). All earlier iter1 sections still render. Zero JS errors on desktop AND mobile loads. The only outstanding (pre-existing) issue is horizontal overflow on the Evolution timeline at 375px width — Hero, Chaos, Demo, etc. fit fine.",
+  "rca of the issue": "Mobile horizontal overflow: in /app/frontend/src/components/Evolution.jsx line 104, motion.li uses 'pl-16 md:pl-24' (64px left padding on mobile). Combined with the editorial-container's padding and inner grid 'gap-8' between col-span-12 children, total content width exceeds 375px. Children are measured at right=440. Reproduction: open https://evolve-workflow-2.preview.emergentagent.com at viewport 375x812, scroll to Evolution section, observe document.documentElement.scrollWidth=440. Mitigation: change Evolution.jsx li className to 'pl-10 md:pl-24' and inner grid to 'gap-4 md:gap-8'."
+}

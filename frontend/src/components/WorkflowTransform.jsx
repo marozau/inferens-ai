@@ -87,7 +87,7 @@ const WorkflowTransform = () => {
         </div>
 
         {/* horizontal pipeline */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-px bg-[rgba(201,168,106,0.14)] border border-[rgba(201,168,106,0.14)] rounded-[2px] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-px rounded-[2px] overflow-hidden">
           {STEPS.map((s, i) => (
             <Step key={s.n} s={s} i={i} last={i === STEPS.length - 1} />
           ))}
@@ -179,7 +179,7 @@ const Aside = ({ label, title, body, testid }) => (
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-60px" }}
     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-    className="rounded-[2px] border border-[rgba(201,168,106,0.16)] bg-[#0A0805] p-7 md:p-8"
+    className="rounded-[2px] bg-[#0A0805] p-7 md:p-8"
   >
     <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#C9A86A]">
       {label}

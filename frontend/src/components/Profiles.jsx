@@ -96,7 +96,7 @@ const Profiles = () => {
         </div>
 
         {/* Profile tabs + card */}
-        <div className="grid grid-cols-12 gap-px bg-[rgba(201,168,106,0.14)] border border-[rgba(201,168,106,0.14)] rounded-[2px] overflow-hidden">
+        <div className="grid grid-cols-12 gap-px rounded-[2px] overflow-hidden">
           {/* tabs column */}
           <div className="col-span-12 md:col-span-4 bg-[#0A0805] divide-y divide-[rgba(201,168,106,0.1)]">
             {PROFILES.map((p) => {

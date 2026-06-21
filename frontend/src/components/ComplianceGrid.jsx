@@ -133,7 +133,7 @@ const Cell = ({ c, i }) => {
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -3 }}
-      className={`group relative ${span} rounded-[2px] border border-[rgba(201,168,106,0.16)] bg-[#0A0805] hover:border-[rgba(201,168,106,0.4)] transition-all duration-500 p-6 md:p-8 flex flex-col gap-4`}
+      className={`group relative ${span} rounded-[2px] bg-[#0A0805] hover:bg-[#0D0A06] transition-all duration-500 p-6 md:p-8 flex flex-col gap-4`}
     >
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center justify-center h-9 w-9 rounded-full border border-[rgba(201,168,106,0.28)] text-[#FFB454]">

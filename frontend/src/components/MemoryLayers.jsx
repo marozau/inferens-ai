@@ -87,7 +87,7 @@ const MemoryLayers = () => {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           data-testid="auditor-query"
-          className="mt-16 rounded-[2px] border border-[rgba(201,168,106,0.2)] bg-[#0A0805] p-7 md:p-10 flex flex-col md:flex-row gap-6 md:gap-10 items-start"
+          className="mt-16 rounded-[2px] bg-[#0A0805] p-7 md:p-10 flex flex-col md:flex-row gap-6 md:gap-10 items-start"
         >
           <div className="flex items-center gap-3 text-[#C9A86A]">
             <Search size={14} strokeWidth={1.5} />
@@ -125,7 +125,7 @@ const Tier = ({ t, i }) => {
         delay: i * 0.1,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="group relative rounded-[2px] border border-[rgba(201,168,106,0.16)] bg-gradient-to-b from-[#0A0805] to-[#050402] p-7 md:p-9 flex flex-col gap-4 min-h-[300px] transition-all duration-500 hover:border-[rgba(201,168,106,0.4)]"
+      className="group relative rounded-[2px] bg-gradient-to-b from-[#0A0805] to-[#050402] p-7 md:p-9 flex flex-col gap-4 min-h-[300px] transition-all duration-500 hover:from-[#0D0A06]"
     >
       <div className="flex items-baseline justify-between">
         <span

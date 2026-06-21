@@ -97,7 +97,7 @@ const SelfEvolution = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[rgba(201,168,106,0.14)] border border-[rgba(201,168,106,0.14)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-px">
           {CARDS.map((c, i) => (
             <Card key={c.id} c={c} i={i} />
           ))}

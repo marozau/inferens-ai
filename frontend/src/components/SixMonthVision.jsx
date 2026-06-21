@@ -74,7 +74,7 @@ const SixMonthVision = () => {
         </div>
 
         {/* Two-column comparison table */}
-        <div className="rounded-[2px] border border-[rgba(201,168,106,0.16)] bg-[#0A0805] overflow-hidden">
+        <div className="rounded-[2px] bg-[#0A0805] overflow-hidden">
           {/* header */}
           <div className="grid grid-cols-12 px-6 md:px-8 py-4 border-b border-[rgba(201,168,106,0.16)] bg-[#050402]">
             <div className="col-span-3">

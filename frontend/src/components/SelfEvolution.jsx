@@ -71,7 +71,7 @@ const SelfEvolution = () => {
               <span className="h-px flex-1 bg-gradient-to-r from-[#C9A86A] to-transparent" />
             </div>
             <h2
-              className="font-cormorant text-balance text-[44px] md:text-[68px] lg:text-[88px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
+              className="font-zodiak text-balance text-[44px] md:text-[68px] lg:text-[88px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
               style={{ fontWeight: 400 }}
             >
               Most agents reset.<br />
@@ -82,7 +82,7 @@ const SelfEvolution = () => {
             </h2>
           </div>
           <div className="col-span-12 lg:col-span-5 lg:pl-10 lg:border-l border-[rgba(201,168,106,0.16)]">
-            <p className="text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-tight">
+            <p className="text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-switzer">
               The differentiator nobody else ships:{" "}
               <span className="text-[#F1EADD] font-medium">
                 a built-in learning loop
@@ -152,12 +152,12 @@ const Card = ({ c, i }) => {
         />
       </div>
       <h3
-        className="font-cormorant text-[24px] md:text-[30px] leading-[1.1] tracking-tight text-[#F1EADD]"
+        className="font-zodiak text-[24px] md:text-[30px] leading-[1.1] tracking-tight text-[#F1EADD]"
         style={{ fontWeight: 400 }}
       >
         {c.title}
       </h3>
-      <p className="text-[14px] leading-[1.6] text-[#B7AE9C] font-tight flex-1">
+      <p className="text-[14px] leading-[1.6] text-[#B7AE9C] font-switzer flex-1">
         {c.body}
       </p>
       <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#C9A86A]/80 border-t border-[rgba(201,168,106,0.12)] pt-4">

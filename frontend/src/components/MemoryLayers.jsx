@@ -54,7 +54,7 @@ const MemoryLayers = () => {
             <span className="h-px w-24 bg-gradient-to-r from-[#C9A86A] to-transparent" />
           </div>
           <h2
-            className="font-cormorant text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
+            className="font-zodiak text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
             style={{ fontWeight: 400 }}
           >
             Never forgets a{" "}
@@ -67,7 +67,7 @@ const MemoryLayers = () => {
             </span>
             .
           </h2>
-          <p className="mt-7 text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-tight max-w-2xl">
+          <p className="mt-7 text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-switzer max-w-2xl">
             Three memory tiers, each engineered for what auditors actually ask
             for the next quarter &mdash; not for what looked impressive in last
             quarter&apos;s demo.
@@ -129,7 +129,7 @@ const Tier = ({ t, i }) => {
     >
       <div className="flex items-baseline justify-between">
         <span
-          className="font-cormorant italic text-[40px] text-[#C9A86A] leading-none"
+          className="font-zodiak italic text-[40px] text-[#C9A86A] leading-none"
           style={{ fontWeight: 500 }}
         >
           {t.n}
@@ -137,7 +137,7 @@ const Tier = ({ t, i }) => {
         <Icon size={16} strokeWidth={1.5} className="text-[#FFB454]" />
       </div>
       <h3
-        className="font-cormorant text-[28px] leading-tight text-[#F1EADD] mt-2"
+        className="font-zodiak text-[28px] leading-tight text-[#F1EADD] mt-2"
         style={{ fontWeight: 500 }}
       >
         {t.title}
@@ -145,10 +145,10 @@ const Tier = ({ t, i }) => {
       <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#C9A86A]">
         {t.tech}
       </span>
-      <p className="text-[14px] leading-[1.6] text-[#B7AE9C] font-tight">
+      <p className="text-[14px] leading-[1.6] text-[#B7AE9C] font-switzer">
         {t.body}
       </p>
-      <p className="text-[12.5px] italic leading-[1.55] text-[#8C8270] border-t border-[rgba(201,168,106,0.12)] pt-4 mt-auto font-tight">
+      <p className="text-[12.5px] italic leading-[1.55] text-[#8C8270] border-t border-[rgba(201,168,106,0.12)] pt-4 mt-auto font-switzer">
         {t.eg}
       </p>
     </motion.div>

@@ -57,7 +57,7 @@ const SixMonthVision = () => {
             <span className="h-px w-24 bg-gradient-to-r from-[#C9A86A] to-transparent" />
           </div>
           <h2
-            className="font-cormorant text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
+            className="font-zodiak text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
             style={{ fontWeight: 400 }}
           >
             Today, a product.<br />
@@ -66,7 +66,7 @@ const SixMonthVision = () => {
             </span>
             , a system.
           </h2>
-          <p className="mt-7 text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-tight max-w-2xl">
+          <p className="mt-7 text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-switzer max-w-2xl">
             We don&apos;t promise a roadmap — we ship one. Here&apos;s the work already
             in flight, what it looks like today, and what it will look like by
             the time you renew.
@@ -115,7 +115,7 @@ const Row = ({ r, i }) => {
     >
       <div className="col-span-12 md:col-span-3">
         <h3
-          className="font-cormorant text-[22px] md:text-[26px] tracking-tight text-[#F1EADD] leading-tight"
+          className="font-zodiak text-[22px] md:text-[26px] tracking-tight text-[#F1EADD] leading-tight"
           style={{ fontWeight: 500 }}
         >
           {r.topic}
@@ -125,7 +125,7 @@ const Row = ({ r, i }) => {
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8C8270] md:hidden">
           Today
         </span>
-        <p className="text-[14px] leading-[1.55] text-[#B7AE9C] font-tight">
+        <p className="text-[14px] leading-[1.55] text-[#B7AE9C] font-switzer">
           {r.now}
         </p>
       </div>
@@ -139,7 +139,7 @@ const Row = ({ r, i }) => {
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C9A86A] md:hidden">
             Q+2
           </span>
-          <p className="text-[14px] leading-[1.55] text-[#F1EADD] font-tight">
+          <p className="text-[14px] leading-[1.55] text-[#F1EADD] font-switzer">
             {r.next}
           </p>
         </div>

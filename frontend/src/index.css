@@ -44,17 +44,17 @@ html.has-custom-cursor * {
 }
 
 .font-display {
-  font-family: "Zodiak", "Playfair Display", serif;
+  font-family: "Zodiak", "Times New Roman", serif;
   font-weight: 400;
   letter-spacing: -0.012em;
 }
 
-.font-cormorant {
-  font-family: "Zodiak", "Playfair Display", serif;
+.font-zodiak {
+  font-family: "Zodiak", "Times New Roman", serif;
   font-feature-settings: "ss01";
 }
 
-.font-tight {
+.font-switzer {
   font-family: "Switzer", system-ui, sans-serif;
 }
 

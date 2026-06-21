@@ -70,7 +70,7 @@ const WorkflowTransform = () => {
             <span className="h-px w-24 bg-gradient-to-r from-[#C9A86A] to-transparent" />
           </div>
           <h2
-            className="font-cormorant text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
+            className="font-zodiak text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
             style={{ fontWeight: 400 }}
           >
             From a prompt to a{" "}
@@ -79,7 +79,7 @@ const WorkflowTransform = () => {
             </span>
             . In five steps.
           </h2>
-          <p className="mt-7 text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-tight max-w-2xl">
+          <p className="mt-7 text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-switzer max-w-2xl">
             Every chat tool dies at the prompt boundary. Inferens treats the
             prompt as a draft and the skill as the contract — then puts the
             skill on a cron.
@@ -157,15 +157,15 @@ const Step = ({ s, i, last }) => {
         <Icon size={13} strokeWidth={1.5} />
       </span>
       <h3
-        className="font-cormorant text-[22px] leading-tight text-[#F1EADD] mt-1"
+        className="font-zodiak text-[22px] leading-tight text-[#F1EADD] mt-1"
         style={{ fontWeight: 500 }}
       >
         {s.title}
       </h3>
-      <p className="text-[13px] leading-[1.6] text-[#B7AE9C] font-tight flex-1">
+      <p className="text-[13px] leading-[1.6] text-[#B7AE9C] font-switzer flex-1">
         {s.body}
       </p>
-      <p className="text-[11px] italic font-tight text-[#8C8270] border-t border-[rgba(201,168,106,0.1)] pt-3">
+      <p className="text-[11px] italic font-switzer text-[#8C8270] border-t border-[rgba(201,168,106,0.1)] pt-3">
         {s.eg}
       </p>
     </motion.div>
@@ -185,12 +185,12 @@ const Aside = ({ label, title, body, testid }) => (
       {label}
     </span>
     <h4
-      className="font-cormorant text-[26px] md:text-[32px] leading-tight tracking-tight text-[#F1EADD] mt-3"
+      className="font-zodiak text-[26px] md:text-[32px] leading-tight tracking-tight text-[#F1EADD] mt-3"
       style={{ fontWeight: 400 }}
     >
       {title}
     </h4>
-    <p className="mt-3 text-[14px] leading-[1.6] text-[#B7AE9C] font-tight">
+    <p className="mt-3 text-[14px] leading-[1.6] text-[#B7AE9C] font-switzer">
       {body}
     </p>
   </motion.div>

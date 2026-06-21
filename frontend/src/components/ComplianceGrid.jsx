@@ -86,7 +86,7 @@ const ComplianceGrid = () => {
               <span className="h-px flex-1 bg-gradient-to-r from-[#C9A86A] to-transparent" />
             </div>
             <h2
-              className="font-cormorant text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
+              className="font-zodiak text-balance text-[44px] md:text-[68px] lg:text-[84px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
               style={{ fontWeight: 400 }}
             >
               Built for{" "}
@@ -97,7 +97,7 @@ const ComplianceGrid = () => {
             </h2>
           </div>
           <div className="col-span-12 lg:col-span-5 lg:pl-10 lg:border-l border-[rgba(201,168,106,0.16)] self-end">
-            <p className="text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-tight">
+            <p className="text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-switzer">
               Eight architectural primitives. None of them are bolted on. All
               of them are configurable per profile. Together they remove the
               loudest objection your second-line risk function will raise.
@@ -146,7 +146,7 @@ const Cell = ({ c, i }) => {
         )}
       </div>
       <h3
-        className={`font-cormorant ${
+        className={`font-zodiak ${
           c.bigFeatured
             ? "text-[28px] md:text-[36px]"
             : "text-[22px] md:text-[24px]"
@@ -155,7 +155,7 @@ const Cell = ({ c, i }) => {
       >
         {c.name}
       </h3>
-      <p className="text-[14px] leading-[1.6] text-[#B7AE9C] font-tight flex-1">
+      <p className="text-[14px] leading-[1.6] text-[#B7AE9C] font-switzer flex-1">
         {c.body}
       </p>
     </motion.div>

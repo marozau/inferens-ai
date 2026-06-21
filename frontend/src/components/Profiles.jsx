@@ -73,7 +73,7 @@ const Profiles = () => {
               <span className="h-px flex-1 bg-gradient-to-r from-[#C9A86A] to-transparent" />
             </div>
             <h2
-              className="font-cormorant text-balance text-[44px] md:text-[68px] lg:text-[80px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
+              className="font-zodiak text-balance text-[44px] md:text-[68px] lg:text-[80px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
               style={{ fontWeight: 400 }}
             >
               One codebase.<br />
@@ -84,7 +84,7 @@ const Profiles = () => {
             </h2>
           </div>
           <div className="col-span-12 lg:col-span-5 lg:pl-10 lg:border-l border-[rgba(201,168,106,0.16)] self-end">
-            <p className="text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-tight">
+            <p className="text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-switzer">
               Each profile is an isolated agent — its own model, toolset,
               approvals mode, skill library, and memory. The compliance officer
               and the developer never share a session.
@@ -125,7 +125,7 @@ const Profiles = () => {
                   </span>
                   <div className="flex-1 min-w-0">
                     <div
-                      className={`font-cormorant text-[20px] tracking-tight leading-tight ${
+                      className={`font-zodiak text-[20px] tracking-tight leading-tight ${
                         isActive ? "text-[#F1EADD]" : "text-[#B7AE9C]"
                       }`}
                       style={{ fontWeight: 500 }}
@@ -166,7 +166,7 @@ const Profiles = () => {
               <span className="h-px w-12 bg-[rgba(201,168,106,0.3)]" />
             </div>
             <p
-              className="font-cormorant italic text-[24px] md:text-[32px] leading-[1.25] text-[#F1EADD] mb-8"
+              className="font-zodiak italic text-[24px] md:text-[32px] leading-[1.25] text-[#F1EADD] mb-8"
               style={{ fontWeight: 400 }}
             >
               “{profile.soul}”

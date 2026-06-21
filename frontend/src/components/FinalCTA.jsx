@@ -42,7 +42,7 @@ const FinalCTA = () => {
 
           <h2
             data-testid="final-pitch"
-            className="font-cormorant text-balance text-[44px] sm:text-[64px] md:text-[88px] lg:text-[108px] leading-[1.02] tracking-[-0.006em] text-[#F1EADD] max-w-[24ch]"
+            className="font-zodiak text-balance text-[44px] sm:text-[64px] md:text-[88px] lg:text-[108px] leading-[1.02] tracking-[-0.006em] text-[#F1EADD] max-w-[24ch]"
             style={{
               fontWeight: 400,
               textShadow:
@@ -66,7 +66,7 @@ const FinalCTA = () => {
             an auditable governance layer.
           </h2>
 
-          <p className="mt-12 max-w-2xl text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-tight">
+          <p className="mt-12 max-w-2xl text-[15px] md:text-[17px] leading-[1.65] text-[#B7AE9C] font-switzer">
             Bring your messiest regulated workflow. We will return it as a
             living, attested, replayable operating system. Four design
             partners onboarded per quarter.
@@ -112,7 +112,7 @@ const FinalCTA = () => {
         <div className="mt-28 pt-12 border-t border-[rgba(201,168,106,0.12)] grid grid-cols-12 gap-y-10 gap-x-6">
           <div className="col-span-12 md:col-span-5">
             <span
-              className="font-cormorant text-[28px] text-[#F1EADD]"
+              className="font-zodiak text-[28px] text-[#F1EADD]"
               style={{ fontWeight: 500 }}
             >
               Inferens<span className="text-[#FFB454]">.</span>
@@ -120,7 +120,7 @@ const FinalCTA = () => {
                 ai
               </span>
             </span>
-            <p className="mt-4 text-[13px] leading-[1.6] text-[#8C8270] max-w-sm font-tight">
+            <p className="mt-4 text-[13px] leading-[1.6] text-[#8C8270] max-w-sm font-switzer">
               Inferens is the agent. Inferens.ai is the system. Made quietly in
               Zürich and New York for operators who refuse chaos.
             </p>
@@ -168,7 +168,7 @@ const FooterCol = ({ title, links }) => (
         <li key={l}>
           <a
             href="#"
-            className="editorial-link text-[#B7AE9C] hover:text-[#F1EADD] text-[13px] transition-colors duration-500 font-tight"
+            className="editorial-link text-[#B7AE9C] hover:text-[#F1EADD] text-[13px] transition-colors duration-500 font-switzer"
           >
             {l}
           </a>

@@ -278,6 +278,124 @@ const SolarChaos = forwardRef(function SolarChaos(
     const core = new THREE.Sprite(coreMat);
     group.add(core);
 
+    // ---------- solar flares (1–2 active at once, lifetime ~3.5s) ----------
+    const FLARE_SLOTS = 3;
+    const PER_FLARE = 64;
+    const flarePos = new Float32Array(FLARE_SLOTS * PER_FLARE * 3);
+    const flareCol = new Float32Array(FLARE_SLOTS * PER_FLARE * 3);
+    const flareGeo = new THREE.BufferGeometry();
+    flareGeo.setAttribute("position", new THREE.BufferAttribute(flarePos, 3));
+    flareGeo.setAttribute("color", new THREE.BufferAttribute(flareCol, 3));
+    const flareMat = new THREE.PointsMaterial({
+      size: 0.55,
+      vertexColors: true,
+      map: radialTex([
+        [0, "rgba(255,240,200,1)"],
+        [0.45, "rgba(255,170,80,0.45)"],
+        [1, "rgba(255,120,40,0)"],
+      ]),
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+      opacity: 1,
+    });
+    const flarePoints = new THREE.Points(flareGeo, flareMat);
+    group.add(flarePoints);
+
+    const flares = [];
+    for (let i = 0; i < FLARE_SLOTS; i++) {
+      flares.push({
+        alive: false,
+        t0: 0,
+        dur: 3.5,
+        ox: 0, oy: 0, oz: 0,
+        tx: 0, ty: 0, tz: 0,
+        magnitude: 1,
+        peak: 1.2,
+      });
+    }
+    let lastSpawn = -1;
+    let nextSpawnGap = 4000;
+    const spawnFlare = (now) => {
+      const slot = flares.find((f) => !f.alive);
+      if (!slot) return;
+      // Random surface point as origin.
+      const u = Math.random() * 2 - 1;
+      const th = Math.random() * Math.PI * 2;
+      const s = Math.sqrt(1 - u * u);
+      const ox = s * Math.cos(th), oy = u, oz = s * Math.sin(th);
+      // Build a tangent perpendicular to origin.
+      let ax = Math.random() - 0.5, ay = Math.random() - 0.5, az = Math.random() - 0.5;
+      // Gram-Schmidt: subtract origin component.
+      const dot = ax * ox + ay * oy + az * oz;
+      ax -= dot * ox; ay -= dot * oy; az -= dot * oz;
+      const tl = Math.hypot(ax, ay, az) || 1;
+      ax /= tl; ay /= tl; az /= tl;
+      slot.alive = true;
+      slot.t0 = now;
+      slot.dur = 3200 + Math.random() * 1500;
+      slot.ox = ox; slot.oy = oy; slot.oz = oz;
+      slot.tx = ax; slot.ty = ay; slot.tz = az;
+      slot.magnitude = 0.55 + Math.random() * 0.4;
+      slot.peak = 1.18 + Math.random() * 0.3;
+    };
+    // Hide all flare points initially (zero color = invisible with additive).
+    for (let i = 0; i < FLARE_SLOTS * PER_FLARE * 3; i++) {
+      flareCol[i] = 0;
+    }
+
+    const updateFlares = (now, igniteE) => {
+      const gated = igniteE > 0.55;
+      if (gated && (lastSpawn < 0 || now - lastSpawn > nextSpawnGap)) {
+        spawnFlare(now);
+        lastSpawn = now;
+        nextSpawnGap = 4000 + Math.random() * 2000;
+      }
+      const headTint = [1.6, 1.3, 0.85];
+      const tailTint = [1.4, 0.6, 0.18];
+      for (let fi = 0; fi < FLARE_SLOTS; fi++) {
+        const f = flares[fi];
+        const base = fi * PER_FLARE * 3;
+        if (!f.alive) {
+          for (let p = 0; p < PER_FLARE * 3; p++) {
+            flareCol[base + p] = 0;
+          }
+          continue;
+        }
+        const elapsed = now - f.t0;
+        const lifeT = elapsed / f.dur;
+        if (lifeT >= 1) {
+          f.alive = false;
+          for (let p = 0; p < PER_FLARE * 3; p++) {
+            flareCol[base + p] = 0;
+          }
+          continue;
+        }
+        for (let p = 0; p < PER_FLARE; p++) {
+          const trail = p / (PER_FLARE - 1);
+          // Stretched trail offset → longer visible streak
+          const tau = Math.max(0, lifeT - trail * 0.25);
+          const a = Math.sin(Math.PI * tau);
+          const rOut = 1 + 0.42 * a;
+          const along = (a - trail * 0.03) * f.peak;
+          const i3 = base + p * 3;
+          flarePos[i3]     = (f.ox * rOut + f.tx * along * f.magnitude) * Rs;
+          flarePos[i3 + 1] = (f.oy * rOut + f.ty * along * f.magnitude) * Rs;
+          flarePos[i3 + 2] = (f.oz * rOut + f.tz * along * f.magnitude) * Rs;
+          // Head bright + warm-white, tail fades to deep orange. Additive blending
+          // gives the streak its luminous head naturally.
+          const fade = (1 - trail) * Math.sin(Math.PI * tau) * Math.max(0, 1 - lifeT * 0.55) * igniteE;
+          const mix = trail;
+          flareCol[i3]     = (headTint[0] * (1 - mix) + tailTint[0] * mix) * fade;
+          flareCol[i3 + 1] = (headTint[1] * (1 - mix) + tailTint[1] * mix) * fade;
+          flareCol[i3 + 2] = (headTint[2] * (1 - mix) + tailTint[2] * mix) * fade;
+        }
+      }
+      flareGeo.attributes.position.needsUpdate = true;
+      flareGeo.attributes.color.needsUpdate = true;
+    };
+
     // ---------- pointer parallax ----------
     const pointer = { tx: 0, ty: 0, px: 0, py: 0 };
     const onPointer = (e) => {
@@ -357,6 +475,8 @@ const SolarChaos = forwardRef(function SolarChaos(
         Math.max(0, (e - 0.1) / 0.9) * 0.8 * (0.94 + 0.06 * Math.sin(t * 1.3));
       core.scale.setScalar(Rs * 1.5 * pulse);
 
+      updateFlares(performance.now(), e);
+
       pointer.px = lerp(pointer.px, pointer.tx, 0.035);
       pointer.py = lerp(pointer.py, pointer.ty, 0.035);
       group.rotation.y += dt * (reduce ? 0.012 : 0.026);
@@ -383,6 +503,8 @@ const SolarChaos = forwardRef(function SolarChaos(
       ro.disconnect();
       geo.dispose();
       mat.dispose();
+      flareGeo.dispose();
+      flareMat.dispose();
       coronaMat.map.dispose();
       coreMat.map.dispose();
       coronaMat.dispose();

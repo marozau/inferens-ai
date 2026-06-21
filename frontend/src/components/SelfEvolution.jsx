@@ -30,7 +30,7 @@ const CARDS = [
     kicker: "Per-turn hill-climbing",
     title: "Learns from its own mistakes.",
     body:
-      "After every turn, a background fork (agent/background_review.py) patches skills with improvements and records failure trajectories across a 6-category taxonomy.",
+      "After every turn, a background review fork patches skills with improvements and records failure trajectories across a six-category taxonomy.",
     proof: "Every patch carries a reason, a category, and a diff.",
   },
   {
@@ -39,8 +39,8 @@ const CARDS = [
     kicker: "Six months out",
     title: "Improves while you sleep.",
     body:
-      "Synthetic task generation (REM dreaming) → skill optimization (validation-gated edits) → evolutionary prompt adaptation (DSPy GEPA). Dreams become the bridge between memory and capability.",
-    proof: "Closes the gap LangSmith, SkillOpt, and DSPy address alone.",
+      "Overnight synthetic task rehearsal → validation-gated skill edits → evolutionary prompt tuning. Dreams become the bridge between memory and capability.",
+    proof: "Closes the loop between learning, memory, and capability.",
   },
   {
     id: "lifecycle",

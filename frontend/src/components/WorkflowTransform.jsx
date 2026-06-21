@@ -41,7 +41,7 @@ const STEPS = [
     n: "04",
     icon: Clock,
     title: "Schedule it",
-    body: "Cron job, Kanban task, or Prefect flow. Same skill, governed cadence.",
+    body: "Cron job, board task, or durable flow. Same skill, governed cadence.",
     eg: "From ad-hoc help to scheduled operations.",
   },
   {
@@ -93,13 +93,13 @@ const WorkflowTransform = () => {
           ))}
         </div>
 
-        {/* BMAD + Loop Library callout */}
+        {/* Methodology + Loop Library callout */}
         <div className="mt-14 grid grid-cols-1 lg:grid-cols-2 gap-4">
           <Aside
-            label="Methodology · BMAD"
+            label="Methodology · Spec-first"
             title="Spec-first, by design."
             body="PRD → architecture → epics → stories → implementation → review. Each gate has explicit acceptance criteria. The agent follows the methodology, not its mood."
-            testid="aside-bmad"
+            testid="aside-methodology"
           />
           <Aside
             label="Library · 45 loops"

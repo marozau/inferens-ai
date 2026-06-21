@@ -11,7 +11,7 @@ const ROWS = [
   {
     topic: "Skills",
     now: "Self-improve reactively (review fork)",
-    next: "Self-improve proactively (REM dreaming → SkillOpt → DSPy GEPA)",
+    next: "Self-improve proactively (overnight synthesis → validated skill edits → evolutionary prompt tuning)",
   },
   {
     topic: "Memory",
@@ -26,7 +26,7 @@ const ROWS = [
   {
     topic: "Workflows",
     now: "Skills + cron",
-    next: "BMAD spec → Temporal durable execution → regression-tested",
+    next: "Spec-driven, durably executed, regression-tested",
   },
   {
     topic: "Compliance",
@@ -36,7 +36,7 @@ const ROWS = [
   {
     topic: "Orchestration",
     now: "Single agent per profile",
-    next: "Swarm · 10 specialized workers coordinated via Kanban",
+    next: "Swarm · ten specialised workers coordinated on a shared board",
   },
 ];
 

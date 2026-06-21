@@ -34,7 +34,7 @@ const CELLS = [
     id: "acp",
     icon: Eye,
     name: "ACP edit approval",
-    body: "Inside VS Code / Zed / Neovim, every file edit requires diff-preview approval before execution.",
+    body: "Inside your editor of choice, every file edit requires diff-preview approval before execution.",
   },
   {
     id: "checkpointing",

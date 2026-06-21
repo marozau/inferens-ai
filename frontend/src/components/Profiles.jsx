@@ -45,7 +45,7 @@ const PROFILES = [
       ["Model", "1M-token context · max reasoning"],
       ["Approvals", "off · autonomous"],
       ["Toolset", "Web + vault + paper digest"],
-      ["Memory", "Episodic + Mem0 + Obsidian vault"],
+      ["Memory", "Episodic + semantic + vault"],
       ["Guardian", "Citation provenance enforced"],
     ],
     tagline: "Deep. Patient. Sourced.",

@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown } from "lucide-react";
-import ChaosToOrderGraph from "@/components/ChaosToOrderGraph";
+import GeodesicChaos from "@/components/GeodesicChaos";
 import { RevealText } from "@/components/AnimatedNumber";
 import AnimatedNumber from "@/components/AnimatedNumber";
 import MagneticButton from "@/components/MagneticButton";
@@ -22,17 +22,22 @@ const Hero = () => {
       data-testid="hero-section"
       className="relative min-h-screen pt-36 md:pt-44 pb-24 md:pb-32 overflow-hidden"
     >
-      {/* Background graph (chaos -> order) */}
+      {/* Background geodesic chaos→order (WebGL) */}
       <motion.div
         style={{ scale: graphScale }}
         className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
         data-testid="hero-graph-bg"
       >
-        <div className="absolute inset-0 opacity-[0.6]">
-          <ChaosToOrderGraph width={1100} height={1100} nodeCount={70} />
+        <div className="absolute inset-0 opacity-[0.55]">
+          <GeodesicChaos
+            autoRun
+            initialProgress={0}
+            runDelay={0.4}
+            runDuration={3.4}
+          />
         </div>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(9,9,11,0.55)_45%,#09090b_85%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(9,9,11,0.45)_55%,#09090b_90%)]" />
         <div className="absolute inset-x-0 bottom-0 h-60 bg-gradient-to-b from-transparent to-[#09090b]" />
       </motion.div>
 

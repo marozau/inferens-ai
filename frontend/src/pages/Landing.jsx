@@ -1,17 +1,20 @@
-import React, { useEffect } from "react";
+import React, { useEffect, Suspense, lazy } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import ChaosToOrder from "@/components/ChaosToOrder";
-import SelfEvolution from "@/components/SelfEvolution";
-import MemoryLayers from "@/components/MemoryLayers";
-import Profiles from "@/components/Profiles";
-import WorkflowTransform from "@/components/WorkflowTransform";
-import ComplianceGrid from "@/components/ComplianceGrid";
-import SixMonthVision from "@/components/SixMonthVision";
-import FinalCTA from "@/components/FinalCTA";
 import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
-import SectionVisualsHost from "@/components/SectionVisuals";
+
+// Below-the-fold sections are heavy (three.js scenes, framer-motion stacks).
+// Code-split them so the initial bundle stays lean and TTI lands faster.
+const ChaosToOrder = lazy(() => import("@/components/ChaosToOrder"));
+const SelfEvolution = lazy(() => import("@/components/SelfEvolution"));
+const MemoryLayers = lazy(() => import("@/components/MemoryLayers"));
+const Profiles = lazy(() => import("@/components/Profiles"));
+const WorkflowTransform = lazy(() => import("@/components/WorkflowTransform"));
+const ComplianceGrid = lazy(() => import("@/components/ComplianceGrid"));
+const SixMonthVision = lazy(() => import("@/components/SixMonthVision"));
+const FinalCTA = lazy(() => import("@/components/FinalCTA"));
+const SectionVisualsHost = lazy(() => import("@/components/SectionVisuals"));
 
 const Landing = () => {
   useEffect(() => {
@@ -23,7 +26,6 @@ const Landing = () => {
     <>
       <SmoothScroll />
       <Cursor />
-      <SectionVisualsHost />
       <div
         className="global-grain"
         aria-hidden="true"
@@ -36,14 +38,17 @@ const Landing = () => {
       >
         <Header />
         <Hero />
-        <ChaosToOrder />
-        <SelfEvolution />
-        <MemoryLayers />
-        <Profiles />
-        <WorkflowTransform />
-        <ComplianceGrid />
-        <SixMonthVision />
-        <FinalCTA />
+        <Suspense fallback={null}>
+          <SectionVisualsHost />
+          <ChaosToOrder />
+          <SelfEvolution />
+          <MemoryLayers />
+          <Profiles />
+          <WorkflowTransform />
+          <ComplianceGrid />
+          <SixMonthVision />
+          <FinalCTA />
+        </Suspense>
       </main>
     </>
   );

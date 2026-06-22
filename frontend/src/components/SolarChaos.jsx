@@ -574,12 +574,40 @@ const SolarChaos = forwardRef(function SolarChaos(
       }
 
       renderer.render(scene, camera);
+      if (visible && !document.hidden) raf = requestAnimationFrame(tick);
+      else running = false;
+    };
+
+    // Pause RAF when the canvas leaves the viewport or the tab is hidden.
+    // Hero is screen-1 only — once scrolled past, the GPU work was pure waste.
+    let visible = true;
+    let running = false;
+    const startTick = () => {
+      if (running || !visible || document.hidden) return;
+      running = true;
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+
+    startTick();
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) startTick();
+      },
+      { rootMargin: "150px 0px" },
+    );
+    io.observe(container);
+
+    const onVis = () => {
+      if (!document.hidden) startTick();
+    };
+    document.addEventListener("visibilitychange", onVis);
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pointermove", onPointer);
       ro.disconnect();
       geo.dispose();

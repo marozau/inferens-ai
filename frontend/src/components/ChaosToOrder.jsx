@@ -204,10 +204,7 @@ const ChaosToOrder = () => {
       const t = stateRef.current.progress;
       const parts = stateRef.current.particles;
       const edges = stateRef.current.edges;
-      if (!parts) {
-        raf = requestAnimationFrame(draw);
-        return;
-      }
+      if (!parts) return;
 
       ctx.fillStyle = "rgba(5, 4, 2, 1)";
       ctx.fillRect(0, 0, w, h);
@@ -328,13 +325,44 @@ const ChaosToOrder = () => {
       vg.addColorStop(1, "rgba(5,4,2,0.8)");
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, w, h);
-
-      raf = requestAnimationFrame(draw);
     };
-    raf = requestAnimationFrame(draw);
+
+    // Pause RAF when canvas is off-screen or tab is hidden.
+    let visible = true;
+    let running = false;
+    const start = () => {
+      if (running || !visible || document.hidden) return;
+      running = true;
+      raf = requestAnimationFrame(function loop(t) {
+        if (!visible || document.hidden) { running = false; return; }
+        draw(t);
+        if (visible && !document.hidden) {
+          raf = requestAnimationFrame(loop);
+        } else {
+          running = false;
+        }
+      });
+    };
+    start();
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) start();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(canvas);
+
+    const onVis = () => {
+      if (!document.hidden) start();
+    };
+    document.addEventListener("visibilitychange", onVis);
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       ro.disconnect();
     };
   }, []);

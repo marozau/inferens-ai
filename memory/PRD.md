@@ -62,6 +62,10 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - **P3** — Replace any leftover stock imagery with custom-art-directed cinemagraphs.
 - **P3** — "Design Partner" tier card (still static).
 
+## Hero headline depth (2026-02-22)
+- Added a six-layer luxury text-shadow stack to the H1 in `Hero.jsx`: warm top highlight (1px) + close contact shadow + mid lift + deep drop + ambient halo. Makes the letters read as chiseled volume against both the dark void and the bright plasma sphere.
+- Added `paint-order: stroke fill` + a hairline 0.5px warm-dark stroke for crisper edge definition on bright surfaces.
+
 ## Hero particle quality pass (2026-02-22 — second iteration)
 - Replaced point-sprite frag shader with a soft three-layer Gaussian kernel (core + bloom + halo), `if (d > 0.5) discard;` for a perfect circular boundary → no GPU square-clipping artefacts.
 - Capped point size via `uMaxSize` uniform (38px desktop / 28px mobile) and shrank base size + boosted count (16k desktop / 9k mobile) for a denser, finer champagne-bokeh feel.

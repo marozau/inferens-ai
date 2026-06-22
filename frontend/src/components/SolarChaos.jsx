@@ -57,8 +57,11 @@ const PARTICLE_VERT = /* glsl */ `
   uniform float uSize;
   uniform float uDpr;
   uniform float uFade;
+  uniform float uMaxSize;
   varying vec3 vColor;
   varying float vA;
+  varying float vSpark;
+  varying float vHueShift;
   void main(){
     float band = 0.16;
     float c = smoothstep(uFront + band, uFront - band, aDist);
@@ -87,22 +90,53 @@ const PARTICLE_VERT = /* glsl */ `
     pos *= 1.0 + sin(t * 0.45 + aRand * 6.28) * 0.024 * c;
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * aScale * uDpr * (300.0 / -mv.z);
+    // Cap point size to avoid GPU square-clipping artefacts; smaller, denser
+    // particles read as a luxurious soft bokeh rather than chunky squares.
+    float sz = uSize * aScale * uDpr * (220.0 / -mv.z);
+    gl_PointSize = min(sz, uMaxSize);
     float edge = c * (1.0 - c) * 4.0;
     float flick = 0.80 + 0.20 * sin(t * 2.3 + aRand * 40.0);
     // pre-ignition dust drifts with a slow shimmer so the chaos reads as alive
     float dustShimmer = 0.65 + 0.45 * sin(t * 0.9 + aRand * 12.0);
-    vColor = mix(aDust * dustShimmer, aHot, c) + vec3(1.0, 0.95, 0.78) * edge * 0.5;
+    // subtle per-particle hue jitter (champagne ↔ amber) for the masterpiece feel
+    vHueShift = (fract(aRand * 7.13) - 0.5);
+    vec3 dustCol = aDust * dustShimmer;
+    dustCol.r *= 1.0 + vHueShift * 0.10;
+    dustCol.g *= 1.0 - abs(vHueShift) * 0.06;
+    dustCol.b *= 1.0 + vHueShift * 0.18;
+    vColor = mix(dustCol, aHot, c) + vec3(1.0, 0.95, 0.78) * edge * 0.5;
     vA = (mix(0.55, 0.9, c) * mix(1.0, flick, c) + edge * 0.4) * uFade;
+    // ~2% of particles get diffraction spikes — rare, jewel-like sparks
+    vSpark = step(0.985, fract(aRand * 13.71)) * (0.6 + 0.4 * flick);
   }
 `;
 const PARTICLE_FRAG = /* glsl */ `
   varying vec3 vColor;
   varying float vA;
+  varying float vSpark;
+  varying float vHueShift;
   void main(){
-    float d = length(gl_PointCoord - 0.5);
-    float a = exp(-d * d * 7.5);
-    gl_FragColor = vec4(vColor, a * vA * 0.82);
+    vec2 uv = gl_PointCoord - 0.5;
+    float d = length(uv);
+    if (d > 0.5) discard; // perfect circular boundary → no square clipping
+    // Three-layer Gaussian for soft luxury falloff: tight core + bloom + halo.
+    float core  = exp(-d * d * 34.0);
+    float bloom = exp(-d * d *  9.0) * 0.55;
+    float halo  = exp(-d * d *  2.6) * 0.20;
+    float a = core + bloom + halo;
+    // Diffraction spike (four-arm) for the rare sparkle particles
+    vec2 sp = abs(uv);
+    float arm =
+        (1.0 - smoothstep(0.0, 0.46, max(sp.x, sp.y))) *
+        (1.0 - smoothstep(0.0, 0.022, min(sp.x, sp.y)));
+    a += arm * vSpark * 0.55;
+    // Subtle chromatic dispersion at the rim (warm gold-bronze tint outwards)
+    vec3 col = vColor;
+    col += vec3(0.55, 0.40, 0.18) * pow(d, 1.6) * 0.5;
+    // Pre-multiply colour by the full intensity envelope so true-additive
+    // blending sums energy cleanly and fading to vA=0 truly disappears.
+    col *= a * vA * 0.62;
+    gl_FragColor = vec4(col, 1.0);
   }
 `;
 
@@ -225,7 +259,9 @@ const SolarChaos = forwardRef((props, ref) => {
     sunG.add(sunMesh);
 
     // ---------- Volumetric chaos→sun particles (Stage-1 ignition) ----------
-    const PCOUNT = mobile ? 5500 : 10000;
+    // Smaller, denser particles render as a luxurious soft bokeh cloud rather
+    // than chunky overlapping squares.
+    const PCOUNT = mobile ? 9000 : 16000;
     const position = new Float32Array(PCOUNT * 3);
     const aChaos = new Float32Array(PCOUNT * 3);
     const aDist = new Float32Array(PCOUNT);
@@ -293,9 +329,10 @@ const SolarChaos = forwardRef((props, ref) => {
     const partU = {
       uFront: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: mobile ? 3.4 : 4.2 },
+      uSize: { value: mobile ? 2.6 : 3.0 },
       uDpr: { value: dpr },
       uFade: { value: 1 },
+      uMaxSize: { value: mobile ? 28.0 : 38.0 },
     };
     const partMat = new THREE.ShaderMaterial({
       uniforms: partU,
@@ -303,7 +340,12 @@ const SolarChaos = forwardRef((props, ref) => {
       fragmentShader: PARTICLE_FRAG,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      // True additive blending; the fragment shader pre-multiplies colour by
+      // its full intensity envelope so this gives clean energy summation.
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneFactor,
     });
     const particles = new THREE.Points(partGeo, partMat);
     sunG.add(particles);
@@ -384,8 +426,9 @@ const SolarChaos = forwardRef((props, ref) => {
     let progress = initialProgress; // ignition progress (0 → 1)
     let target = initialProgress;
     let autoStart = null;
+    let autoTO = 0;
     if (autoRun && !reduce) {
-      setTimeout(() => {
+      autoTO = setTimeout(() => {
         autoStart = performance.now();
         target = 1;
       }, runDelay * 1000);
@@ -413,11 +456,12 @@ const SolarChaos = forwardRef((props, ref) => {
       }
       const e = Math.max(0, Math.min(1, progress));
 
-      // Particle wavefront drives the ignition look (0 → 1.16 to fully sweep).
+      // Particles drive the chaos→sun stage, then fade out cleanly so the
+      // procedural plasma sphere takes over. Fade starts at e=0.70 and is
+      // fully gone by e=0.95 → no leftover glints at full ignition.
       partU.uTime.value = t;
       partU.uFront.value = e * 1.16;
-      // Particles fade out in the last 25% so the plasma sphere takes over.
-      partU.uFade.value = 1.0 - Math.max(0, (e - 0.78) / 0.22);
+      partU.uFade.value = 1.0 - Math.min(1, Math.max(0, (e - 0.70) / 0.25));
 
       // Plasma sphere ignites once the wavefront has finished forming the
       // body (cross-dissolve with particles). Hide entirely while unlit so
@@ -477,6 +521,7 @@ const SolarChaos = forwardRef((props, ref) => {
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(autoTO);
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pointermove", onPointerMove);

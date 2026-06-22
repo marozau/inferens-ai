@@ -62,14 +62,13 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - **P3** — Replace any leftover stock imagery with custom-art-directed cinemagraphs.
 - **P3** — "Design Partner" tier card (still static).
 
-## Hero refinement (2026-02-22)
-- Removed atmosphere/halo shell and corona streamer plane from `SolarChaos.jsx`.
-- Removed solar flare arcs (the moving "protuberants").
-- Restored the original chaos→sun coalescence intro: ~10k volumetric particles with a radial wavefront (`uFront`) sweeping outward, dust→hot temperature gradient.
-- Hid the unlit sun mesh entirely until ignition starts → no "black disk" artefact during the chaos phase.
-- Boosted chaos intensity: wider chaos cloud (sp 11–19.5), two-octave swirl (3.6 + 1.4 amplitudes), brighter pre-ignition dust with a slow shimmer so the chaos reads as alive.
-- Cross-dissolve: particles fade in the last 22% as the procedural plasma sphere ignites (`uIgn`).
-- Hero canvas `pointer-events:none` so CTAs underneath stay clickable.
+## Hero particle quality pass (2026-02-22 — second iteration)
+- Replaced point-sprite frag shader with a soft three-layer Gaussian kernel (core + bloom + halo), `if (d > 0.5) discard;` for a perfect circular boundary → no GPU square-clipping artefacts.
+- Capped point size via `uMaxSize` uniform (38px desktop / 28px mobile) and shrank base size + boosted count (16k desktop / 9k mobile) for a denser, finer champagne-bokeh feel.
+- Added per-particle hue jitter (champagne ↔ amber) and a rare four-arm diffraction-spike sparkle on ~1.5% of particles for the "every particle is a masterpiece" feel.
+- Switched to premultiplied-additive blending via `CustomBlending (One, One)` with the frag pre-multiplying `col *= a * vA * 0.62` — clean energy summation, true zero on fade.
+- Tightened the fade curve: starts at e=0.70 and is fully gone by e=0.95 → no leftover glints at full ignition.
+- Made the auto-run `setTimeout` cancellable in cleanup (StrictMode-safe).
 
 ## Next Action Items
 - User verification of the new hero intro + sun (no halo, no flares).

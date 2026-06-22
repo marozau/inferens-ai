@@ -239,22 +239,33 @@ const SolarChaos = forwardRef(function SolarChaos(
 
     // ---------- corona + core sprites ----------
     function radialTex(stops) {
+      // Higher-resolution canvas so the texture doesn't band/pixelate when the
+      // sprite is magnified to fill a large portion of the viewport.
+      const SIZE = 512;
       const c = document.createElement("canvas");
-      c.width = c.height = 160;
+      c.width = c.height = SIZE;
       const x = c.getContext("2d");
-      const grd = x.createRadialGradient(80, 80, 0, 80, 80, 80);
+      const half = SIZE / 2;
+      const grd = x.createRadialGradient(half, half, 0, half, half, half);
       stops.forEach(([off, col]) => grd.addColorStop(off, col));
       x.fillStyle = grd;
-      x.fillRect(0, 0, 160, 160);
+      x.fillRect(0, 0, SIZE, SIZE);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       return tex;
     }
     const coronaMat = new THREE.SpriteMaterial({
       map: radialTex([
-        [0, "rgba(255,205,130,.85)"],
-        [0.3, "rgba(255,140,55,.35)"],
-        [1, "rgba(255,110,40,0)"],
+        [0,    "rgba(255,205,130,.85)"],
+        [0.12, "rgba(255,180,85,.62)"],
+        [0.30, "rgba(255,140,55,.35)"],
+        [0.55, "rgba(255,120,45,.16)"],
+        [0.80, "rgba(255,115,40,.05)"],
+        [1,    "rgba(255,110,40,0)"],
       ]),
       transparent: true,
       opacity: 0,
@@ -281,10 +292,14 @@ const SolarChaos = forwardRef(function SolarChaos(
     // ---------- outer atmospheric halo (gives volumetric depth) ----------
     const haloMat = new THREE.SpriteMaterial({
       map: radialTex([
-        [0, "rgba(255,180,90,0.18)"],
+        [0,    "rgba(255,180,90,0.20)"],
+        [0.08, "rgba(255,165,75,0.16)"],
         [0.18, "rgba(255,140,60,0.10)"],
-        [0.5, "rgba(255,100,40,0.04)"],
-        [1, "rgba(255,90,30,0)"],
+        [0.32, "rgba(255,120,50,0.065)"],
+        [0.50, "rgba(255,100,40,0.035)"],
+        [0.70, "rgba(255,95,35,0.015)"],
+        [0.88, "rgba(255,90,30,0.005)"],
+        [1,    "rgba(255,90,30,0)"],
       ]),
       transparent: true,
       opacity: 0,

@@ -88,6 +88,43 @@ html.has-custom-cursor * {
   text-wrap: balance;
 }
 
+/**
+ * Hero headline volume — em-based so the depth scales with the responsive
+ * font-size (mobile 52px → desktop 132px). The stack reads as chiseled
+ * letterpress against both the dark void and the bright plasma sphere.
+ *
+ *   1. warm top highlight (subpixel)
+ *   2. crisp dark contact shadow
+ *   3. close lift
+ *   4. mid drop
+ *   5. deep ambient drop
+ *   6. soft warm halo for legibility on the sun
+ */
+.hero-headline-luxe {
+  text-shadow:
+    0 0.01em 0 rgba(255, 238, 210, 0.20),
+    0 0.018em 0 rgba(0, 0, 0, 0.55),
+    0 0.035em 0.09em rgba(0, 0, 0, 0.55),
+    0 0.09em 0.20em rgba(0, 0, 0, 0.50),
+    0 0.17em 0.34em rgba(0, 0, 0, 0.38),
+    0 0 0.30em rgba(18, 8, 0, 0.42);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.35px rgba(20, 12, 4, 0.30);
+}
+
+/* Slightly stronger stroke on larger viewports for sharper edge against
+   bright plasma — too much stroke at mobile sizes muddies the glyphs. */
+@media (min-width: 768px) {
+  .hero-headline-luxe {
+    -webkit-text-stroke: 0.5px rgba(20, 12, 4, 0.34);
+  }
+}
+@media (min-width: 1024px) {
+  .hero-headline-luxe {
+    -webkit-text-stroke: 0.65px rgba(20, 12, 4, 0.36);
+  }
+}
+
 /* Global film grain overlay */
 .global-grain {
   position: fixed;

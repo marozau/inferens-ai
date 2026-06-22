@@ -92,23 +92,8 @@ const Hero = () => {
           <div className="col-span-12 lg:col-span-9">
             <h1
               data-testid="hero-heading"
-              className="font-zodiak font-headline text-balance text-[52px] sm:text-[78px] md:text-[104px] lg:text-[132px] leading-[0.94] tracking-[-0.002em] text-[#F1EADD]"
-              style={{
-                fontWeight: 400,
-                // Luxury chiseled/embossed depth — readable on both dark
-                // void and the bright sun. Stack: warm top-highlight + close
-                // contact shadow + mid lift + deep drop + ambient halo.
-                textShadow: [
-                  "0 1px 0 rgba(255,238,210,0.18)",
-                  "0 2px 0 rgba(0,0,0,0.55)",
-                  "0 4px 10px rgba(0,0,0,0.55)",
-                  "0 12px 28px rgba(0,0,0,0.55)",
-                  "0 22px 46px rgba(0,0,0,0.40)",
-                  "0 0 38px rgba(18,8,0,0.45)",
-                ].join(", "),
-                paintOrder: "stroke fill",
-                WebkitTextStroke: "0.5px rgba(20,12,4,0.35)",
-              }}
+              className="font-zodiak font-headline hero-headline-luxe text-balance text-[52px] sm:text-[78px] md:text-[104px] lg:text-[132px] leading-[0.94] tracking-[-0.002em] text-[#F1EADD]"
+              style={{ fontWeight: 400 }}
             >
               <span className="block">
                 <RevealText delay={0.2}>Tame</RevealText>{" "}

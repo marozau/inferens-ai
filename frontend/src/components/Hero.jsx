@@ -99,12 +99,8 @@ const Hero = () => {
         >
           <span className="inline-flex h-2 w-2 rounded-full bg-[#FFB454] node-pulse" />
           <span
-            className="font-mono text-[11px] tracking-[0.34em] uppercase text-[#C9A86A]"
+            className="font-mono eyebrow-luxe text-[11px] tracking-[0.34em] uppercase text-[#C9A86A]"
             data-testid="hero-eyebrow"
-            style={{
-              textShadow:
-                "0 1px 1px rgba(0,0,0,0.85), 0 0 10px rgba(0,0,0,0.7), 0 0 22px rgba(0,0,0,0.55)",
-            }}
           >
             v0.4 · Agentic OS for regulated operations
           </span>

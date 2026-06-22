@@ -87,7 +87,7 @@ const WorkflowTransform = () => {
         </div>
 
         {/* horizontal pipeline */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-px rounded-[2px] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-px rounded-2xl overflow-hidden">
           {STEPS.map((s, i) => (
             <Step key={s.n} s={s} i={i} last={i === STEPS.length - 1} />
           ))}
@@ -142,7 +142,7 @@ const Step = ({ s, i, last }) => {
       className="group relative bg-[#0A0805]/80 backdrop-blur-md p-6 md:p-7 flex flex-col gap-4 min-h-[280px] transition-colors duration-500 hover:bg-[#0D0A06]/85"
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C9A86A]">
+        <span className="font-mono eyebrow-luxe text-[11px] uppercase tracking-[0.26em] text-[#C9A86A]">
           {s.n}
         </span>
         {!last && (
@@ -157,7 +157,7 @@ const Step = ({ s, i, last }) => {
         <Icon size={13} strokeWidth={1.5} />
       </span>
       <h3
-        className="font-zodiak text-[22px] leading-tight text-[#F1EADD] mt-1"
+        className="font-zodiak title-luxe text-[22px] leading-tight text-[#F1EADD] mt-1"
         style={{ fontWeight: 500 }}
       >
         {s.title}
@@ -179,13 +179,13 @@ const Aside = ({ label, title, body, testid }) => (
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-60px" }}
     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-    className="rounded-[2px] bg-[#0A0805]/80 backdrop-blur-md p-7 md:p-8"
+    className="rounded-2xl bg-[#0A0805]/80 backdrop-blur-md p-7 md:p-8"
   >
-    <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#C9A86A]">
+    <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.26em] text-[#C9A86A]">
       {label}
     </span>
     <h4
-      className="font-zodiak text-[26px] md:text-[32px] leading-tight tracking-tight text-[#F1EADD] mt-3"
+      className="font-zodiak title-luxe text-[26px] md:text-[32px] leading-tight tracking-tight text-[#F1EADD] mt-3"
       style={{ fontWeight: 400 }}
     >
       {title}

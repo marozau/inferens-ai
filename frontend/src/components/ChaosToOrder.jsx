@@ -400,7 +400,7 @@ const ChaosToOrder = () => {
           <span className="font-display text-5xl text-white tabular-nums">
             {String(stageIdx + 1).padStart(2, "0")}
           </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
+          <span className="font-mono eyebrow-luxe text-[11px] uppercase tracking-[0.22em] text-zinc-400">
             / 0{STAGES.length}
           </span>
         </div>
@@ -427,11 +427,11 @@ const ChaosToOrder = () => {
                 }}
               >
                 <div className="flex items-center justify-center gap-3 mb-6 text-zinc-400">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.28em]">
+                  <span className="font-mono eyebrow-luxe text-[11px] uppercase tracking-[0.28em]">
                     Stage {s.n}
                   </span>
                   <span className="h-px w-12 bg-amber-400/60" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-amber-300">
+                  <span className="font-mono eyebrow-luxe text-[11px] uppercase tracking-[0.28em] text-amber-300">
                     {s.name}
                   </span>
                 </div>

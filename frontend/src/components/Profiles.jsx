@@ -96,7 +96,7 @@ const Profiles = () => {
         </div>
 
         {/* Profile tabs + card */}
-        <div className="grid grid-cols-12 gap-px rounded-[2px] overflow-hidden">
+        <div className="grid grid-cols-12 gap-px rounded-2xl overflow-hidden">
           {/* tabs column */}
           <div className="col-span-12 md:col-span-4 bg-[#0A0805]/80 backdrop-blur-md divide-y divide-[rgba(201,168,106,0.1)]">
             {PROFILES.map((p) => {
@@ -125,14 +125,14 @@ const Profiles = () => {
                   </span>
                   <div className="flex-1 min-w-0">
                     <div
-                      className={`font-zodiak text-[20px] tracking-tight leading-tight ${
+                      className={`font-zodiak title-luxe text-[20px] tracking-tight leading-tight ${
                         isActive ? "text-[#F1EADD]" : "text-[#B7AE9C]"
                       }`}
                       style={{ fontWeight: 500 }}
                     >
                       {p.name}
                     </div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#8C8270] mt-1 truncate">
+                    <div className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.22em] text-[#8C8270] mt-1 truncate">
                       profile · {p.id}
                     </div>
                   </div>
@@ -160,13 +160,13 @@ const Profiles = () => {
             data-testid={`profile-detail-${profile.id}`}
           >
             <div className="flex items-center gap-3 mb-6">
-              <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#FFB454]">
+              <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.26em] text-[#FFB454]">
                 SOUL.md
               </span>
               <span className="h-px w-12 bg-[rgba(201,168,106,0.3)]" />
             </div>
             <p
-              className="font-zodiak italic text-[24px] md:text-[32px] leading-[1.25] text-[#F1EADD] mb-8"
+              className="font-zodiak title-luxe italic text-[24px] md:text-[32px] leading-[1.25] text-[#F1EADD] mb-8"
               style={{ fontWeight: 400 }}
             >
               “{profile.soul}”

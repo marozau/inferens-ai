@@ -87,11 +87,11 @@ const MemoryLayers = () => {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           data-testid="auditor-query"
-          className="mt-16 rounded-[2px] bg-[#0A0805]/80 backdrop-blur-md p-7 md:p-10 flex flex-col md:flex-row gap-6 md:gap-10 items-start"
+          className="mt-16 rounded-2xl bg-[#0A0805]/80 backdrop-blur-md p-7 md:p-10 flex flex-col md:flex-row gap-6 md:gap-10 items-start"
         >
           <div className="flex items-center gap-3 text-[#C9A86A]">
             <Search size={14} strokeWidth={1.5} />
-            <span className="font-mono text-[10px] uppercase tracking-[0.26em]">
+            <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.26em]">
               Sample auditor query
             </span>
           </div>
@@ -125,7 +125,7 @@ const Tier = ({ t, i }) => {
         delay: i * 0.1,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="group relative rounded-[2px] bg-gradient-to-b from-[#0A0805]/80 to-[#050402]/72 backdrop-blur-md p-7 md:p-9 flex flex-col gap-4 min-h-[300px] transition-all duration-500 hover:from-[#0D0A06]/85"
+      className="group relative rounded-2xl bg-gradient-to-b from-[#0A0805]/80 to-[#050402]/72 backdrop-blur-md p-7 md:p-9 flex flex-col gap-4 min-h-[300px] transition-all duration-500 hover:from-[#0D0A06]/85"
     >
       <div className="flex items-baseline justify-between">
         <span
@@ -137,12 +137,12 @@ const Tier = ({ t, i }) => {
         <Icon size={16} strokeWidth={1.5} className="text-[#FFB454]" />
       </div>
       <h3
-        className="font-zodiak text-[28px] leading-tight text-[#F1EADD] mt-2"
+        className="font-zodiak title-luxe text-[28px] leading-tight text-[#F1EADD] mt-2"
         style={{ fontWeight: 500 }}
       >
         {t.title}
       </h3>
-      <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#C9A86A]">
+      <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.24em] text-[#C9A86A]">
         {t.tech}
       </span>
       <p className="text-[14px] leading-[1.6] text-[#B7AE9C] font-switzer">

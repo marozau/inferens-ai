@@ -62,9 +62,16 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - **P3** — Replace any leftover stock imagery with custom-art-directed cinemagraphs.
 - **P3** — "Design Partner" tier card (still static).
 
-## Headline unification (2026-02-22)
+## System-wide luxe depth + soft corners (2026-02-22)
+- New CSS classes: `.title-luxe` (smaller chiseled shade for secondary titles, 18–36px) and `.eyebrow-luxe` (subtle three-layer halo for mono caps).
+- Applied `title-luxe` to: profile names + `SOUL.md` italic, workflow step titles + chapter cards, compliance card titles, evolution card titles, memory tier titles, vision row topics.
+- Applied `eyebrow-luxe` to: hero eyebrow (replacing inline shadow), Stage `n · NAME` row, evolution kickers, memory tier tech labels, vision header + mobile labels, workflow card numbers + labels, FinalCTA pitch label + trust row, footer column titles.
+- Soft rounded corners: every section card / table / sample-query block bumped from `rounded-[2px]` to `rounded-2xl`. Footer logo mark `rounded-[9px]` → `rounded-xl`.
+- Removed FinalCTA H2's competing inline `textShadow` so the unified `hero-headline-luxe` takes over.
 - Fixed the `ChaosToOrder` stage H2 — was using legacy `font-display text-white` (pure white, no chiseled depth). Replaced with the standard `font-zodiak font-headline hero-headline-luxe text-[#F1EADD]` stack so it matches the hero.
 - Applied `hero-headline-luxe` (em-based chiseled shade) to every major section H2: `SelfEvolution`, `MemoryLayers`, `Profiles`, `WorkflowTransform`, `ComplianceGrid`, `SixMonthVision`, `FinalCTA`. Headlines now read as a unified editorial system end-to-end.
+
+## Headline unification (2026-02-22)
 
 ## Mobile readability pass (2026-02-22)
 Anticipated and addressed three root causes of poor mobile legibility (a single text-shadow couldn't fight a full-viewport plasma sphere):

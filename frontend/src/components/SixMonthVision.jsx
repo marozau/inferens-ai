@@ -74,21 +74,21 @@ const SixMonthVision = () => {
         </div>
 
         {/* Two-column comparison table */}
-        <div className="rounded-[2px] bg-[#0A0805]/80 backdrop-blur-md overflow-hidden">
+        <div className="rounded-2xl bg-[#0A0805]/80 backdrop-blur-md overflow-hidden">
           {/* header */}
           <div className="grid grid-cols-12 px-6 md:px-8 py-4 border-b border-[rgba(201,168,106,0.16)] bg-[#050402]/72">
             <div className="col-span-3">
-              <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#8C8270]">
+              <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.26em] text-[#8C8270]">
                 Capability
               </span>
             </div>
             <div className="col-span-9 md:col-span-4 md:col-start-5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#C9A86A]">
+              <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.26em] text-[#C9A86A]">
                 Today
               </span>
             </div>
             <div className="hidden md:block md:col-span-4 md:col-start-9">
-              <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#FFB454]">
+              <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.26em] text-[#FFB454]">
                 Q+2
               </span>
             </div>
@@ -115,14 +115,14 @@ const Row = ({ r, i }) => {
     >
       <div className="col-span-12 md:col-span-3">
         <h3
-          className="font-zodiak text-[22px] md:text-[26px] tracking-tight text-[#F1EADD] leading-tight"
+          className="font-zodiak title-luxe text-[22px] md:text-[26px] tracking-tight text-[#F1EADD] leading-tight"
           style={{ fontWeight: 500 }}
         >
           {r.topic}
         </h3>
       </div>
       <div className="col-span-12 md:col-span-4 md:col-start-5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8C8270] md:hidden">
+        <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.18em] text-[#8C8270] md:hidden">
           Today
         </span>
         <p className="text-[14px] leading-[1.55] text-[#B7AE9C] font-switzer">
@@ -136,7 +136,7 @@ const Row = ({ r, i }) => {
           className="text-[#FFB454] mt-1 hidden md:block flex-shrink-0"
         />
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C9A86A] md:hidden">
+          <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.18em] text-[#C9A86A] md:hidden">
             Q+2
           </span>
           <p className="text-[14px] leading-[1.55] text-[#F1EADD] font-switzer">

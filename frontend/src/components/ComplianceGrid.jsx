@@ -133,20 +133,20 @@ const Cell = ({ c, i }) => {
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -3 }}
-      className={`group relative ${span} rounded-[2px] bg-[#0A0805]/80 backdrop-blur-md hover:bg-[#0D0A06]/85 transition-all duration-500 p-6 md:p-8 flex flex-col gap-4`}
+      className={`group relative ${span} rounded-2xl bg-[#0A0805]/80 backdrop-blur-md hover:bg-[#0D0A06]/85 transition-all duration-500 p-6 md:p-8 flex flex-col gap-4`}
     >
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center justify-center h-9 w-9 rounded-full border border-[rgba(201,168,106,0.28)] text-[#FFB454]">
           <Icon size={14} strokeWidth={1.5} />
         </span>
         {c.bigFeatured && (
-          <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#FFB454]">
+          <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.26em] text-[#FFB454]">
             ↳ Default for regulated profiles
           </span>
         )}
       </div>
       <h3
-        className={`font-zodiak ${
+        className={`font-zodiak title-luxe ${
           c.bigFeatured
             ? "text-[28px] md:text-[36px]"
             : "text-[22px] md:text-[24px]"

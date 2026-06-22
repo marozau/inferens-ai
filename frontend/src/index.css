@@ -137,6 +137,30 @@ html.has-custom-cursor * {
   }
 }
 
+/**
+ * Smaller-scale luxe shade for secondary titles (profile names, workflow
+ * step labels, sub-headlines). Same chiseled language as the H1 but with
+ * a softer footprint that suits 18–36px sizes.
+ */
+.title-luxe {
+  text-shadow:
+    0 0.01em 0 rgba(255, 238, 210, 0.16),
+    0 0.025em 0.04em rgba(0, 0, 0, 0.55),
+    0 0.06em 0.14em rgba(0, 0, 0, 0.42),
+    0 0.10em 0.22em rgba(0, 0, 0, 0.30);
+}
+
+/**
+ * Tiny luxe shade for eyebrow / monospaced caps — keeps them readable
+ * over any backdrop without competing with the headline.
+ */
+.eyebrow-luxe {
+  text-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.75),
+    0 0 8px rgba(0, 0, 0, 0.55),
+    0 0 16px rgba(0, 0, 0, 0.35);
+}
+
 /* Global film grain overlay */
 .global-grain {
   position: fixed;

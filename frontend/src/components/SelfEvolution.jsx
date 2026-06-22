@@ -134,14 +134,14 @@ const Card = ({ c, i }) => {
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -3 }}
-      className="group relative bg-[#0A0805]/80 backdrop-blur-md p-7 md:p-10 flex flex-col gap-5 min-h-[260px] transition-colors duration-500 hover:bg-[#0D0A06]/85"
+      className="group relative rounded-2xl bg-[#0A0805]/80 backdrop-blur-md p-7 md:p-10 flex flex-col gap-5 min-h-[260px] transition-colors duration-500 hover:bg-[#0D0A06]/85"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center justify-center h-9 w-9 rounded-full border border-[rgba(201,168,106,0.3)] text-[#FFB454]">
             <Icon size={14} strokeWidth={1.5} />
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#8C8270]">
+          <span className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.26em] text-[#8C8270]">
             {c.kicker}
           </span>
         </div>
@@ -152,7 +152,7 @@ const Card = ({ c, i }) => {
         />
       </div>
       <h3
-        className="font-zodiak text-[24px] md:text-[30px] leading-[1.1] tracking-tight text-[#F1EADD]"
+        className="font-zodiak title-luxe text-[24px] md:text-[30px] leading-[1.1] tracking-tight text-[#F1EADD]"
         style={{ fontWeight: 400 }}
       >
         {c.title}

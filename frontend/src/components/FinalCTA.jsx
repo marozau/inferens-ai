@@ -47,7 +47,7 @@ const FinalCTA = () => {
         >
           <div className="flex items-center gap-3 mb-10">
             <span className="inline-flex h-2 w-2 rounded-full bg-[#FFB454] node-pulse" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.34em] text-[#C9A86A]">
+            <span className="font-mono eyebrow-luxe text-[11px] uppercase tracking-[0.34em] text-[#C9A86A]">
               The one-line pitch
             </span>
           </div>
@@ -55,11 +55,7 @@ const FinalCTA = () => {
           <h2
             data-testid="final-pitch"
             className="font-zodiak font-headline hero-headline-luxe text-balance text-[44px] sm:text-[64px] md:text-[88px] lg:text-[108px] leading-[1.02] tracking-[-0.006em] text-[#F1EADD] max-w-[24ch]"
-            style={{
-              fontWeight: 400,
-              textShadow:
-                "0 2px 40px rgba(0,0,0,0.7), 0 1px 4px rgba(0,0,0,0.5)",
-            }}
+            style={{ fontWeight: 400 }}
           >
             The only AI agent that gets{" "}
             <span
@@ -107,10 +103,10 @@ const FinalCTA = () => {
 
           {/* trust micro-row */}
           <div className="mt-14 flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#8C8270] whitespace-nowrap">
+            <span className="font-mono eyebrow-luxe text-[11px] uppercase tracking-[0.22em] text-[#8C8270] whitespace-nowrap">
               In review with
             </span>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#A19684]">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 font-mono eyebrow-luxe text-[11px] uppercase tracking-[0.22em] text-[#A19684]">
               <span>Two G-SIB banks</span>
               <span className="text-[#5A5345]">·</span>
               <span>One AI-Act notified body</span>
@@ -129,7 +125,7 @@ const FinalCTA = () => {
                 alt="Inferens"
                 width="44"
                 height="44"
-                className="rounded-[9px] select-none"
+                className="rounded-xl select-none"
                 draggable="false"
                 data-testid="footer-logo-mark"
               />
@@ -143,7 +139,7 @@ const FinalCTA = () => {
                 </span>
               </span>
             </div>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[#8C8270]">
+            <p className="mt-2 font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.28em] text-[#8C8270]">
               The self-evolving agent
             </p>
             <p className="mt-4 text-[13px] leading-[1.6] text-[#B7AE9C] max-w-sm font-switzer">
@@ -186,7 +182,7 @@ const FinalCTA = () => {
 
 const FooterCol = ({ title, links }) => (
   <div className="col-span-6 md:col-span-2 lg:col-span-2 md:col-start-auto">
-    <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#8C8270] mb-5">
+    <div className="font-mono eyebrow-luxe text-[10px] uppercase tracking-[0.28em] text-[#8C8270] mb-5">
       {title}
     </div>
     <ul className="space-y-3">

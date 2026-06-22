@@ -82,24 +82,17 @@ export const RevealText = ({
           key={wi}
           style={{
             display: "inline-block",
-            overflow: "hidden",
-            verticalAlign: "top",
             whiteSpace: "nowrap",
             marginRight: "0.28em",
-            // The reveal mask needs enough vertical room for descenders (g, y, p, q).
-            // Parent headlines use very tight line-heights (~0.94) which clip them
-            // — pad bottom inside the mask, negate it outside so block layout is unchanged.
-            lineHeight: 1.18,
-            paddingBottom: "0.06em",
-            marginBottom: "-0.24em",
+            verticalAlign: "baseline",
           }}
         >
           {Array.from(word).map((ch, ci) => (
             <motion.span
               key={ci}
-              style={{ display: "inline-block" }}
-              initial={{ y: "120%" }}
-              animate={inView ? { y: "0%" } : { y: "120%" }}
+              style={{ display: "inline-block", willChange: "transform, opacity" }}
+              initial={{ y: "0.55em", opacity: 0 }}
+              animate={inView ? { y: 0, opacity: 1 } : { y: "0.55em", opacity: 0 }}
               transition={{
                 duration,
                 delay:

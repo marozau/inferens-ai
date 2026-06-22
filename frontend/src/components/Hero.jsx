@@ -94,11 +94,7 @@ const Hero = () => {
             <h1
               data-testid="hero-heading"
               className="font-zodiak font-headline text-balance text-[52px] sm:text-[78px] md:text-[104px] lg:text-[132px] leading-[0.94] tracking-[-0.002em] text-[#F1EADD]"
-              style={{
-                fontWeight: 400,
-                textShadow:
-                  "0 1px 18px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.4)",
-              }}
+              style={{ fontWeight: 400 }}
             >
               <span className="block">
                 <RevealText delay={0.2}>Tame</RevealText>{" "}

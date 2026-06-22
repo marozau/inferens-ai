@@ -66,6 +66,8 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - Removed atmosphere/halo shell and corona streamer plane from `SolarChaos.jsx`.
 - Removed solar flare arcs (the moving "protuberants").
 - Restored the original chaos→sun coalescence intro: ~10k volumetric particles with a radial wavefront (`uFront`) sweeping outward, dust→hot temperature gradient.
+- Hid the unlit sun mesh entirely until ignition starts → no "black disk" artefact during the chaos phase.
+- Boosted chaos intensity: wider chaos cloud (sp 11–19.5), two-octave swirl (3.6 + 1.4 amplitudes), brighter pre-ignition dust with a slow shimmer so the chaos reads as alive.
 - Cross-dissolve: particles fade in the last 22% as the procedural plasma sphere ignites (`uIgn`).
 - Hero canvas `pointer-events:none` so CTAs underneath stay clickable.
 

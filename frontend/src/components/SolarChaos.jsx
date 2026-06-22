@@ -64,9 +64,13 @@ const PARTICLE_VERT = /* glsl */ `
     float c = smoothstep(uFront + band, uFront - band, aDist);
     vec3 ch = aChaos;
     float t = uTime;
-    ch.x += sin(ch.y * 0.45 + t * 0.50 + aRand * 20.0) * 2.2;
-    ch.y += cos(ch.z * 0.45 + t * 0.44 + aRand * 14.0) * 2.2;
-    ch.z += sin(ch.x * 0.45 + t * 0.55 + aRand * 17.0) * 2.2;
+    // Two-octave turbulent swirl — bigger amplitude → more dramatic chaos
+    ch.x += sin(ch.y * 0.45 + t * 0.50 + aRand * 20.0) * 3.6;
+    ch.y += cos(ch.z * 0.45 + t * 0.44 + aRand * 14.0) * 3.6;
+    ch.z += sin(ch.x * 0.45 + t * 0.55 + aRand * 17.0) * 3.6;
+    ch.x += sin(ch.z * 1.10 + t * 1.20 + aRand * 33.0) * 1.4;
+    ch.y += cos(ch.x * 1.10 + t * 1.10 + aRand * 25.0) * 1.4;
+    ch.z += sin(ch.y * 1.10 + t * 1.30 + aRand * 29.0) * 1.4;
     vec3 pos = mix(ch, position, c);
     // Living surface — two-octave convection that keeps roiling once ignited
     vec3 conv = vec3(
@@ -86,8 +90,10 @@ const PARTICLE_VERT = /* glsl */ `
     gl_PointSize = uSize * aScale * uDpr * (300.0 / -mv.z);
     float edge = c * (1.0 - c) * 4.0;
     float flick = 0.80 + 0.20 * sin(t * 2.3 + aRand * 40.0);
-    vColor = mix(aDust, aHot, c) + vec3(1.0, 0.95, 0.78) * edge * 0.5;
-    vA = (mix(0.16, 0.9, c) * mix(1.0, flick, c) + edge * 0.4) * uFade;
+    // pre-ignition dust drifts with a slow shimmer so the chaos reads as alive
+    float dustShimmer = 0.65 + 0.45 * sin(t * 0.9 + aRand * 12.0);
+    vColor = mix(aDust * dustShimmer, aHot, c) + vec3(1.0, 0.95, 0.78) * edge * 0.5;
+    vA = (mix(0.55, 0.9, c) * mix(1.0, flick, c) + edge * 0.4) * uFade;
   }
 `;
 const PARTICLE_FRAG = /* glsl */ `
@@ -215,6 +221,7 @@ const SolarChaos = forwardRef((props, ref) => {
       new THREE.SphereGeometry(R, mobile ? 64 : 96, mobile ? 64 : 96),
       sunMat,
     );
+    sunMesh.visible = false;
     sunG.add(sunMesh);
 
     // ---------- Volumetric chaos→sun particles (Stage-1 ignition) ----------
@@ -255,10 +262,10 @@ const SolarChaos = forwardRef((props, ref) => {
       aHot[n * 3] = hot[0];
       aHot[n * 3 + 1] = hot[1];
       aHot[n * 3 + 2] = hot[2];
-      // Dim pre-ignition dust colour
-      aDust[n * 3] = 0.42;
-      aDust[n * 3 + 1] = 0.27;
-      aDust[n * 3 + 2] = 0.14;
+      // Dim pre-ignition dust colour — slightly brighter so chaos reads
+      aDust[n * 3] = 0.62;
+      aDust[n * 3 + 1] = 0.40;
+      aDust[n * 3 + 2] = 0.22;
       // Chaotic origin point — wide cloud (in sun-group local space)
       let cx, cy, cz, qq;
       do {
@@ -267,9 +274,9 @@ const SolarChaos = forwardRef((props, ref) => {
         cz = Math.random() * 2 - 1;
         qq = cx * cx + cy * cy + cz * cz;
       } while (qq > 1);
-      const sp = 9 + Math.pow(Math.random(), 0.6) * 5.5;
+      const sp = 11 + Math.pow(Math.random(), 0.6) * 8.5;
       aChaos[n * 3] = cx * sp;
-      aChaos[n * 3 + 1] = cy * sp * 0.72;
+      aChaos[n * 3 + 1] = cy * sp * 0.78;
       aChaos[n * 3 + 2] = cz * sp;
       aRand[n] = Math.random();
       aScale[n] = 0.42 + Math.pow(Math.random(), 3) * 1.7;
@@ -413,10 +420,12 @@ const SolarChaos = forwardRef((props, ref) => {
       partU.uFade.value = 1.0 - Math.max(0, (e - 0.78) / 0.22);
 
       // Plasma sphere ignites once the wavefront has finished forming the
-      // body (cross-dissolve with particles).
+      // body (cross-dissolve with particles). Hide entirely while unlit so
+      // it never reads as a black disk against the chaos cloud.
       const E = Math.min(1, Math.max(0, (e - 0.55) / 0.45));
       sunU.uTime.value = t;
       sunU.uIgn.value = E;
+      sunMesh.visible = E > 0.0001;
 
       sunG.rotation.y += dt * 0.02 + vy;
       vy *= 0.93;

@@ -97,7 +97,7 @@ const Hero = () => {
               style={{
                 fontWeight: 400,
                 textShadow:
-                  "0 2px 40px rgba(0,0,0,0.7), 0 1px 4px rgba(0,0,0,0.5)",
+                  "0 1px 18px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.4)",
               }}
             >
               <span className="block">

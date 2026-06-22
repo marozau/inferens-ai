@@ -86,6 +86,12 @@ export const RevealText = ({
             verticalAlign: "top",
             whiteSpace: "nowrap",
             marginRight: "0.28em",
+            // The reveal mask needs enough vertical room for descenders (g, y, p, q).
+            // Parent headlines use very tight line-heights (~0.94) which clip them
+            // — pad bottom inside the mask, negate it outside so block layout is unchanged.
+            lineHeight: 1.18,
+            paddingBottom: "0.06em",
+            marginBottom: "-0.24em",
           }}
         >
           {Array.from(word).map((ch, ci) => (

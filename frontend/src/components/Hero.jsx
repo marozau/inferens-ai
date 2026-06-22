@@ -43,16 +43,15 @@ const Hero = () => {
         <div className="absolute inset-0">
           <SolarChaos autoRun initialProgress={0} runDelay={0.6} runDuration={7.4} />
         </div>
-        {/* warm ambient */}
-        <div className="absolute inset-[-12%] bg-[radial-gradient(46%_46%_at_66%_48%,rgba(150,98,55,0.11),transparent_72%)]" />
-        {/* vignette */}
-        <div className="absolute inset-0 bg-[radial-gradient(135%_120%_at_60%_46%,transparent_50%,rgba(0,0,0,0.6)_100%)] mix-blend-multiply" />
-        {/* left scrim — strong protection for editorial column */}
+        {/* left scrim — strong protection for editorial column.
+            Sun now handles its own atmospheric layering via shader, so the
+            previous mix-blend-multiply vignette + warm ambient are removed
+            — they were crushing the new plasma sphere. */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(100deg, rgba(5,4,2,0.96) 0%, rgba(5,4,2,0.85) 30%, rgba(5,4,2,0.48) 52%, rgba(5,4,2,0) 72%)",
+              "linear-gradient(100deg, rgba(5,4,2,0.92) 0%, rgba(5,4,2,0.78) 28%, rgba(5,4,2,0.32) 50%, rgba(5,4,2,0) 70%)",
           }}
         />
         {/* mobile scrim */}
@@ -60,7 +59,7 @@ const Hero = () => {
           className="absolute inset-0 md:hidden"
           style={{
             background:
-              "linear-gradient(0deg, rgba(6,4,2,0.94) 0%, rgba(6,4,2,0.6) 36%, rgba(6,4,2,0) 70%)",
+              "linear-gradient(0deg, rgba(6,4,2,0.94) 0%, rgba(6,4,2,0.55) 38%, rgba(6,4,2,0) 70%)",
           }}
         />
         {/* top fade for navbar */}

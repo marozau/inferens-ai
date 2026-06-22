@@ -2,337 +2,348 @@ import React, { useEffect, useRef, useImperativeHandle, forwardRef } from "react
 import * as THREE from "three";
 
 /**
- * SolarChaos — Three.js scene where ~10,000 dust particles coalesce from
- * a turbulent nebula into an incandescent solar body.
+ * SolarChaos — cinematic Three.js Hero scene.
  *
- * The visual progresses with `uFront`: an ignition wavefront that sweeps
- * from the core outward. Behind the wavefront, particles snap to their
- * target position on a volumetric sphere (slightly biased outward for a
- * defined limb), their colour shifts from dim dust → solar body, and the
- * surface keeps simmering forever via a 2-octave convection field.
+ * Stage 1 (ignition): ~6k chaos particles spiral inward and coalesce toward
+ * the sun's surface, fading out as their target is reached.
+ * Stage 2 (sustained): a procedural plasma sphere (simplex-noise FBM in the
+ * fragment shader) sustains the sun forever — convecting surface, sun-spots,
+ * bright flares, chromosphere rim, ACES tonemapping, sRGB output.
+ * Plus: additive atmosphere shell, billboarded corona streamers, foreground
+ * monolithic blades letting the sun light bleed past, ambient deep-space
+ * dust, occasional solar flare arcs (≈ every 5–7s), gentle camera parallax
+ * with the cursor, and drag-to-orbit interaction.
  *
- * A corona + a luminous core (additive sprites) bloom in as the wavefront
- * advances. Camera is tucked back; sun is offset to the right on desktop
- * so a left-side editorial column remains readable.
- *
- * Exposes an imperative API matching the previous GeodesicChaos:
- *   - setProgress(p)
- *   - getProgress()
- *   - replay()
+ * RAF self-pauses when the canvas leaves the viewport or the tab is hidden.
  */
 
-const VERT = /* glsl */ `
-  attribute vec3 aChaos;
-  attribute float aDist;
-  attribute vec3 aDust;
-  attribute vec3 aHot;
-  attribute float aRand;
-  attribute float aScale;
-  uniform float uFront;
-  uniform float uTime;
-  uniform float uSize;
-  uniform float uDpr;
-  varying vec3 vColor;
-  varying float vA;
-  void main(){
-    float band = 0.16;
-    float c = smoothstep(uFront + band, uFront - band, aDist);
-    vec3 ch = aChaos;
-    float t = uTime;
-    ch.x += sin(ch.y * 0.45 + t * 0.50 + aRand * 20.0) * 2.2;
-    ch.y += cos(ch.z * 0.45 + t * 0.44 + aRand * 14.0) * 2.2;
-    ch.z += sin(ch.x * 0.45 + t * 0.55 + aRand * 17.0) * 2.2;
-    vec3 pos = mix(ch, position, c);
-    // Living surface — two-octave convection that keeps roiling after ignition
-    vec3 conv = vec3(
-      sin(t * 0.70 + position.y * 1.7 + aRand * 10.0),
-      sin(t * 0.62 + position.z * 1.7 + aRand * 7.0),
-      sin(t * 0.55 + position.x * 1.7 + aRand * 5.0)
-    );
-    conv += 0.5 * vec3(
-      sin(t * 1.40 + position.z * 3.2 + aRand * 18.0),
-      sin(t * 1.20 + position.x * 3.2 + aRand * 12.0),
-      sin(t * 1.05 + position.y * 3.2 + aRand * 9.0)
-    );
-    pos += conv * 0.13 * c;
-    pos *= 1.0 + sin(t * 0.45 + aRand * 6.28) * 0.024 * c;
-    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-    gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * aScale * uDpr * (300.0 / -mv.z);
-    float edge = c * (1.0 - c) * 4.0;
-    float flick = 0.80 + 0.20 * sin(t * 2.3 + aRand * 40.0);
-    vColor = mix(aDust, aHot, c) + vec3(1.0, 0.95, 0.78) * edge * 0.5;
-    vA = mix(0.16, 0.9, c) * mix(1.0, flick, c) + edge * 0.4;
-  }
+// ---------- Shared GLSL: simplex noise + fbm + ACES + hash ----------
+const NOISE = /* glsl */ `
+  vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x,289.0);}
+  vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+  float snoise(vec3 v){const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.5,1.0,2.0);
+    vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+    vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.0-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+    vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+    i=mod(i,289.0);
+    vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+    float n_=0.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+    vec4 j=p-49.0*floor(p*ns.z*ns.z);
+    vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.0*x_);
+    vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.0-abs(x)-abs(y);
+    vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+    vec4 s0=floor(b0)*2.0+1.0;vec4 s1=floor(b1)*2.0+1.0;vec4 sh=-step(h,vec4(0.0));
+    vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+    vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+    vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+    p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+    vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;
+    return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}
+  float fbm(vec3 p){float a=0.5,s=0.0;for(int i=0;i<OCT;i++){s+=a*snoise(p);p*=2.03;a*=0.5;}return s;}
+  vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
+  float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 `;
 
-const FRAG = /* glsl */ `
-  varying vec3 vColor;
+// ---------- chaos-particle ignition shaders ----------
+const PARTICLE_VERT = /* glsl */ `
+  attribute vec3 aTarget;
+  attribute vec3 aChaos;
+  attribute float aRand;
+  uniform float uProgress;
+  uniform float uTime;
+  uniform float uSize;
+  varying float vA;
+  void main() {
+    vec3 chaos = aChaos;
+    chaos.x += sin(chaos.y * 0.4 + uTime * 0.5 + aRand * 13.0) * 1.6;
+    chaos.y += cos(chaos.z * 0.4 + uTime * 0.45 + aRand * 9.0) * 1.6;
+    chaos.z += sin(chaos.x * 0.4 + uTime * 0.55 + aRand * 7.0) * 1.6;
+    float e = clamp(uProgress, 0.0, 1.0);
+    e = e < 0.5 ? 4.0 * e * e * e : 1.0 - pow(-2.0 * e + 2.0, 3.0) / 2.0;
+    vec3 pos = mix(chaos, aTarget, e);
+    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = uSize * (180.0 / -mv.z);
+    // fade in 0→0.5 then out 0.7→1
+    vA = smoothstep(0.0, 0.55, e) * (1.0 - smoothstep(0.7, 1.0, e));
+  }
+`;
+const PARTICLE_FRAG = /* glsl */ `
   varying float vA;
   void main(){
     float d = length(gl_PointCoord - 0.5);
-    float a = exp(-d * d * 9.5);
-    float core = exp(-d * d * 26.0);
-    gl_FragColor = vec4(vColor + core * vec3(0.6, 0.45, 0.25), a * vA * 0.85);
+    float a = exp(-d * d * 10.0);
+    vec3 col = mix(vec3(0.55, 0.42, 0.22), vec3(1.0, 0.78, 0.38), vA);
+    gl_FragColor = vec4(col, a * vA * 0.9);
   }
 `;
 
-const mix3 = (a, b, t) => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
-const smooth01 = (a, b, x) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
+// ---------- canvas radial texture helper (used for sprite-based stars, flares) ----------
+function radialTex(stops, anisotropy) {
+  const SIZE = 256;
+  const c = document.createElement("canvas");
+  c.width = c.height = SIZE;
+  const x = c.getContext("2d");
+  const half = SIZE / 2;
+  const grd = x.createRadialGradient(half, half, 0, half, half, half);
+  stops.forEach(([off, col]) => grd.addColorStop(off, col));
+  x.fillStyle = grd;
+  x.fillRect(0, 0, SIZE, SIZE);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  if (anisotropy) tex.anisotropy = anisotropy;
+  return tex;
+}
 
-const SolarChaos = forwardRef(function SolarChaos(
-  {
-    autoRun = false,
-    initialProgress = 0,
-    runDelay = 0.6,
-    runDuration = 7.4,
-    opacity = 1,
-    className = "",
-    onProgressChange,
-  },
-  ref,
-) {
+const SolarChaos = forwardRef((props, ref) => {
   const containerRef = useRef(null);
-  const progressRef = useRef(initialProgress);
-  const targetRef = useRef(initialProgress);
-  const autoStartRef = useRef(null);
+  const apiRef = useRef({});
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      setProgress: (p) => {
-        targetRef.current = Math.max(0, Math.min(1, p));
-      },
-      getProgress: () => progressRef.current,
-      replay: () => {
-        progressRef.current = 0;
-        targetRef.current = 1;
-        autoStartRef.current = performance.now();
-      },
-    }),
-    [],
-  );
+  useImperativeHandle(ref, () => ({
+    setProgress: (p) => apiRef.current.setProgress?.(p),
+    getProgress: () => apiRef.current.getProgress?.() ?? 0,
+    replay: () => apiRef.current.replay?.(),
+  }));
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
+      typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mobile = window.innerWidth < 760;
+    const OCT = "#define OCT 3\n";
 
-    // ---------- renderer ----------
-    const canvas = document.createElement("canvas");
-    canvas.style.display = "block";
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setClearColor(0x050402, 1);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping; // ACES applied in-shader
+    const canvas = renderer.domElement;
+    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:2;";
     container.appendChild(canvas);
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setClearColor(0x000000, 0);
-    const DPR = Math.min(window.devicePixelRatio || 1, 2);
-    renderer.setPixelRatio(DPR);
-
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 200);
-    camera.position.set(0, 0, 19);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+    camera.position.set(0, 0, 15);
 
-    const group = new THREE.Group();
-    scene.add(group);
+    // Sun anchor — slightly right on desktop, centred + top on mobile so the
+    // editorial column on the left stays clean.
+    const SUNPOS = mobile
+      ? new THREE.Vector3(0.4, 2.8, -1.6)
+      : new THREE.Vector3(3.6, 0.4, -1.6);
+    const R = mobile ? 3.4 : 4.2;
 
-    // ---------- buffers ----------
-    const Rs = 4.7;
-    const COUNT = 14000;
-    const position = new Float32Array(COUNT * 3);
-    const aChaos = new Float32Array(COUNT * 3);
-    const aDist = new Float32Array(COUNT);
-    const aDust = new Float32Array(COUNT * 3);
-    const aHot = new Float32Array(COUNT * 3);
-    const aRand = new Float32Array(COUNT);
-    const aScale = new Float32Array(COUNT);
+    // ---------- SUN: procedural plasma sphere ----------
+    const sunG = new THREE.Group();
+    sunG.position.copy(SUNPOS);
+    scene.add(sunG);
 
-    const coreCol = [1.0, 0.95, 0.74];
-    const bodyCol = [1.0, 0.74, 0.3];
-    const limbCol = [1.0, 0.4, 0.12];
+    const sunU = { uTime: { value: 0 }, uIgn: { value: 0 } };
+    const sunMat = new THREE.ShaderMaterial({
+      uniforms: sunU,
+      vertexShader: /* glsl */ `
+        varying vec3 vObj; varying vec3 vN; varying vec3 vW;
+        void main(){
+          vObj = position;
+          vN = normalize(mat3(modelMatrix) * normal);
+          vec4 wp = modelMatrix * vec4(position,1.0);
+          vW = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader:
+        OCT +
+        NOISE +
+        /* glsl */ `
+        uniform float uTime, uIgn;
+        varying vec3 vObj; varying vec3 vN; varying vec3 vW;
+        void main(){
+          vec3 p = normalize(vObj);
+          float t = uTime * 0.16;
+          float ca = cos(uTime * 0.04), sa = sin(uTime * 0.04);
+          p.xz = mat2(ca, -sa, sa, ca) * p.xz;
+          vec3 q = p * 2.3;
+          float warp = fbm(q + vec3(0.0, t * 0.6, t * 0.2));
+          float n = fbm(q * 1.5 + warp * 1.5 + vec3(t, 0.0, t * 0.7));
+          float gran = fbm(p * 7.5 + t * 1.6);
+          float v = clamp(0.5 + 0.6 * n + 0.18 * gran, 0.0, 1.0);
+          vec3 low = vec3(0.32, 0.05, 0.0);
+          vec3 mid = vec3(1.0, 0.42, 0.07);
+          vec3 hot = vec3(1.0, 0.83, 0.42);
+          vec3 wht = vec3(1.0, 0.97, 0.85);
+          vec3 col = mix(low, mid, smoothstep(0.22, 0.55, v));
+          col = mix(col, hot, smoothstep(0.55, 0.78, v));
+          col = mix(col, wht, smoothstep(0.82, 0.97, v));
+          col *= 0.45 + 0.55 * smoothstep(0.10, 0.30, v);
+          col += hot * pow(max(v - 0.8, 0.0), 2.0) * 2.5;
+          vec3 V = normalize(cameraPosition - vW);
+          float fres = pow(1.0 - max(dot(vN, V), 0.0), 2.2);
+          col += vec3(1.0, 0.5, 0.18) * fres * 1.5;
+          col *= 1.6 * uIgn;
+          col = aces(col);
+          col += (hash21(gl_FragCoord.xy + uTime) - 0.5) * 0.012;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(R, mobile ? 64 : 96, mobile ? 64 : 96),
+      sunMat,
+    );
+    sunG.add(sunMesh);
 
-    for (let n = 0; n < COUNT; n++) {
-      // even direction on sphere
+    // ---------- Atmosphere rim shell ----------
+    const atmoU = { uIgn: { value: 0 } };
+    const atmo = new THREE.Mesh(
+      new THREE.SphereGeometry(R * 1.12, 64, 64),
+      new THREE.ShaderMaterial({
+        uniforms: atmoU,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.FrontSide,
+        vertexShader: /* glsl */ `
+          varying vec3 vN; varying vec3 vW;
+          void main(){
+            vN = normalize(mat3(modelMatrix) * normal);
+            vec4 wp = modelMatrix * vec4(position,1.0);
+            vW = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uIgn;
+          varying vec3 vN; varying vec3 vW;
+          void main(){
+            vec3 V = normalize(cameraPosition - vW);
+            float f = pow(1.0 - max(dot(vN, V), 0.0), 3.0);
+            vec3 col = vec3(1.0, 0.55, 0.2) * f * 1.6 * uIgn;
+            gl_FragColor = vec4(col, f);
+          }
+        `,
+      }),
+    );
+    sunG.add(atmo);
+
+    // ---------- Corona streamers (billboard, procedural) ----------
+    const corU = { uTime: { value: 0 }, uIgn: { value: 0 } };
+    const corona = new THREE.Mesh(
+      new THREE.PlaneGeometry(R * 7, R * 7),
+      new THREE.ShaderMaterial({
+        uniforms: corU,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          void main(){
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+          }
+        `,
+        fragmentShader:
+          OCT +
+          NOISE +
+          /* glsl */ `
+          uniform float uTime, uIgn;
+          varying vec2 vUv;
+          void main(){
+            vec2 d = vUv - 0.5;
+            float r = length(d) * 2.0;
+            if (r > 1.0) discard;
+            float ang = atan(d.y, d.x);
+            float ray = fbm(vec3(cos(ang) * 2.2, sin(ang) * 2.2, r * 1.6 - uTime * 0.12)) * 0.5 + 0.5;
+            float glow = pow(clamp(1.0 - r, 0.0, 1.0), 2.4);
+            float rim = smoothstep(0.30, 0.62, r);
+            float c = glow * mix(0.35, 1.0, ray) * rim;
+            vec3 col = mix(vec3(1.0, 0.55, 0.2), vec3(1.0, 0.8, 0.45), ray) * c * 1.7 * uIgn;
+            col = aces(col);
+            col += (hash21(gl_FragCoord.xy) - 0.5) * 0.008;
+            gl_FragColor = vec4(col, c);
+          }
+        `,
+      }),
+    );
+    corona.position.copy(SUNPOS);
+    scene.add(corona);
+
+    // ---------- Dark monoliths removed — the new shader sun is dramatic
+    // enough on its own; the monoliths were occluding it on wide viewports. ----------
+    const monoG = new THREE.Group();
+
+    // ---------- Particle ignition (Stage-1 chaos → coalesce) ----------
+    const PCOUNT = mobile ? 3500 : 6500;
+    const targets = new Float32Array(PCOUNT * 3);
+    const chaos = new Float32Array(PCOUNT * 3);
+    const rands = new Float32Array(PCOUNT);
+    for (let i = 0; i < PCOUNT; i++) {
+      // Target = random point on sun surface (with slight outward bias for limb feel)
       const u = Math.random() * 2 - 1;
       const th = Math.random() * Math.PI * 2;
       const s = Math.sqrt(1 - u * u);
-      const dx = s * Math.cos(th);
-      const dy = u;
-      const dz = s * Math.sin(th);
-      // bias outward — defined limb, bright core via accumulation
-      const r = Rs * Math.pow(Math.random(), 0.42);
-      position[n * 3] = dx * r;
-      position[n * 3 + 1] = dy * r;
-      position[n * 3 + 2] = dz * r;
-      const t = r / Rs;
-      aDist[n] = t;
-      // temperature gradient: white-gold core → gold body → orange limb
-      const hot =
-        t < 0.5
-          ? mix3(coreCol, bodyCol, smooth01(0.0, 0.5, t))
-          : mix3(bodyCol, limbCol, smooth01(0.5, 1.0, t));
-      aHot[n * 3] = hot[0];
-      aHot[n * 3 + 1] = hot[1];
-      aHot[n * 3 + 2] = hot[2];
-      // dim pre-ignition dust colour
-      aDust[n * 3] = 0.42;
-      aDust[n * 3 + 1] = 0.27;
-      aDust[n * 3 + 2] = 0.14;
-      // chaotic origin point
-      let x, y, z, r2;
+      const tr = R * (1.0 + Math.random() * 0.03);
+      targets[i * 3] = SUNPOS.x + s * Math.cos(th) * tr;
+      targets[i * 3 + 1] = SUNPOS.y + u * tr;
+      targets[i * 3 + 2] = SUNPOS.z + s * Math.sin(th) * tr;
+      // Chaos origin — in a wide cloud around the camera
+      let cx, cy, cz, qq;
       do {
-        x = Math.random() * 2 - 1;
-        y = Math.random() * 2 - 1;
-        z = Math.random() * 2 - 1;
-        r2 = x * x + y * y + z * z;
-      } while (r2 > 1);
-      const sp = 9 + Math.pow(Math.random(), 0.6) * 5.5;
-      aChaos[n * 3] = x * sp;
-      aChaos[n * 3 + 1] = y * sp * 0.72;
-      aChaos[n * 3 + 2] = z * sp;
-      aRand[n] = Math.random();
-      aScale[n] = 0.42 + Math.pow(Math.random(), 3) * 1.7;
+        cx = Math.random() * 2 - 1;
+        cy = Math.random() * 2 - 1;
+        cz = Math.random() * 2 - 1;
+        qq = cx * cx + cy * cy + cz * cz;
+      } while (qq > 1);
+      const sp = 8 + Math.random() * 7;
+      chaos[i * 3] = cx * sp + SUNPOS.x;
+      chaos[i * 3 + 1] = cy * sp + SUNPOS.y;
+      chaos[i * 3 + 2] = cz * sp + SUNPOS.z;
+      rands[i] = Math.random();
     }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(position, 3));
-    geo.setAttribute("aChaos", new THREE.BufferAttribute(aChaos, 3));
-    geo.setAttribute("aDist", new THREE.BufferAttribute(aDist, 1));
-    geo.setAttribute("aDust", new THREE.BufferAttribute(aDust, 3));
-    geo.setAttribute("aHot", new THREE.BufferAttribute(aHot, 3));
-    geo.setAttribute("aRand", new THREE.BufferAttribute(aRand, 1));
-    geo.setAttribute("aScale", new THREE.BufferAttribute(aScale, 1));
-
-    const uniforms = {
-      uFront: { value: 0 },
+    const partGeo = new THREE.BufferGeometry();
+    partGeo.setAttribute("position", new THREE.BufferAttribute(targets, 3));
+    partGeo.setAttribute("aTarget", new THREE.BufferAttribute(targets, 3));
+    partGeo.setAttribute("aChaos", new THREE.BufferAttribute(chaos, 3));
+    partGeo.setAttribute("aRand", new THREE.BufferAttribute(rands, 1));
+    const partU = {
+      uProgress: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: 4.2 },
-      uDpr: { value: DPR },
+      uSize: { value: mobile ? 3.4 : 4.4 },
     };
-    const mat = new THREE.ShaderMaterial({
-      uniforms,
+    const partMat = new THREE.ShaderMaterial({
+      uniforms: partU,
+      vertexShader: PARTICLE_VERT,
+      fragmentShader: PARTICLE_FRAG,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      vertexShader: VERT,
-      fragmentShader: FRAG,
     });
-    const points = new THREE.Points(geo, mat);
-    group.add(points);
+    const particles = new THREE.Points(partGeo, partMat);
+    scene.add(particles);
 
-    // ---------- corona + core sprites ----------
-    function radialTex(stops) {
-      // Higher-resolution canvas so the texture doesn't band/pixelate when the
-      // sprite is magnified to fill a large portion of the viewport.
-      const SIZE = 512;
-      const c = document.createElement("canvas");
-      c.width = c.height = SIZE;
-      const x = c.getContext("2d");
-      const half = SIZE / 2;
-      const grd = x.createRadialGradient(half, half, 0, half, half, half);
-      stops.forEach(([off, col]) => grd.addColorStop(off, col));
-      x.fillStyle = grd;
-      x.fillRect(0, 0, SIZE, SIZE);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = true;
-      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      return tex;
-    }
-    const coronaMat = new THREE.SpriteMaterial({
-      map: radialTex([
-        [0,    "rgba(255,205,130,.85)"],
-        [0.12, "rgba(255,180,85,.62)"],
-        [0.30, "rgba(255,140,55,.35)"],
-        [0.55, "rgba(255,120,45,.16)"],
-        [0.80, "rgba(255,115,40,.05)"],
-        [1,    "rgba(255,110,40,0)"],
-      ]),
-      transparent: true,
-      opacity: 0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const corona = new THREE.Sprite(coronaMat);
-    group.add(corona);
-
-    const coreMat = new THREE.SpriteMaterial({
-      map: radialTex([
-        [0, "rgba(255,250,230,1)"],
-        [0.35, "rgba(255,225,170,.55)"],
-        [1, "rgba(255,210,150,0)"],
-      ]),
-      transparent: true,
-      opacity: 0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const core = new THREE.Sprite(coreMat);
-    group.add(core);
-
-    // ---------- outer atmospheric halo (gives volumetric depth) ----------
-    const haloMat = new THREE.SpriteMaterial({
-      map: radialTex([
-        [0,    "rgba(255,180,90,0.20)"],
-        [0.08, "rgba(255,165,75,0.16)"],
-        [0.18, "rgba(255,140,60,0.10)"],
-        [0.32, "rgba(255,120,50,0.065)"],
-        [0.50, "rgba(255,100,40,0.035)"],
-        [0.70, "rgba(255,95,35,0.015)"],
-        [0.88, "rgba(255,90,30,0.005)"],
-        [1,    "rgba(255,90,30,0)"],
-      ]),
-      transparent: true,
-      opacity: 0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const halo = new THREE.Sprite(haloMat);
-    halo.scale.setScalar(Rs * 6.5);
-    group.add(halo);
-
-    // ---------- ambient deep-space dust (depth + life in the dark side) ----------
-    const STAR_COUNT = 380;
+    // ---------- Ambient deep-space dust (380 background stars) ----------
+    const STAR_COUNT = mobile ? 220 : 380;
     const starPos = new Float32Array(STAR_COUNT * 3);
     const starCol = new Float32Array(STAR_COUNT * 3);
-    const starPhase = new Float32Array(STAR_COUNT);
     for (let i = 0; i < STAR_COUNT; i++) {
-      // Distribute on a sphere shell well behind/around the sun, biased away from
-      // direct line of sight so they read as background.
       const u = Math.random() * 2 - 1;
       const th = Math.random() * Math.PI * 2;
       const s = Math.sqrt(1 - u * u);
       const r = 18 + Math.random() * 22;
-      starPos[i * 3]     = s * Math.cos(th) * r;
+      starPos[i * 3] = s * Math.cos(th) * r;
       starPos[i * 3 + 1] = u * r * 0.7;
       starPos[i * 3 + 2] = s * Math.sin(th) * r - 12;
-      // Cool palette to contrast the warm sun
-      const warm = Math.random() < 0.25;
+      const warm = Math.random() < 0.22;
       const base = warm ? [1.0, 0.78, 0.45] : [0.78, 0.82, 0.95];
       const mag = 0.4 + Math.random() * 0.6;
-      starCol[i * 3]     = base[0] * mag;
+      starCol[i * 3] = base[0] * mag;
       starCol[i * 3 + 1] = base[1] * mag;
       starCol[i * 3 + 2] = base[2] * mag;
-      starPhase[i] = Math.random() * Math.PI * 2;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
@@ -344,29 +355,30 @@ const SolarChaos = forwardRef(function SolarChaos(
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
-      opacity: 0.85,
+      opacity: 0.8,
     });
     const stars = new THREE.Points(starGeo, starMat);
-    // Attach to the parent SCENE (not the rotating group) so they read as
-    // fixed background dust regardless of sun rotation.
     scene.add(stars);
 
-    // ---------- solar flares (1–2 active at once, lifetime ~3.5s) ----------
+    // ---------- Solar flare arcs (1-2 active, soft sprite trail) ----------
     const FLARE_SLOTS = 3;
-    const PER_FLARE = 64;
+    const PER_FLARE = 56;
     const flarePos = new Float32Array(FLARE_SLOTS * PER_FLARE * 3);
     const flareCol = new Float32Array(FLARE_SLOTS * PER_FLARE * 3);
     const flareGeo = new THREE.BufferGeometry();
     flareGeo.setAttribute("position", new THREE.BufferAttribute(flarePos, 3));
     flareGeo.setAttribute("color", new THREE.BufferAttribute(flareCol, 3));
     const flareMat = new THREE.PointsMaterial({
-      size: 0.55,
+      size: 0.42,
       vertexColors: true,
-      map: radialTex([
-        [0, "rgba(255,240,200,1)"],
-        [0.45, "rgba(255,170,80,0.45)"],
-        [1, "rgba(255,120,40,0)"],
-      ]),
+      map: radialTex(
+        [
+          [0, "rgba(255,240,200,1)"],
+          [0.45, "rgba(255,170,80,0.45)"],
+          [1, "rgba(255,120,40,0)"],
+        ],
+        renderer.capabilities.getMaxAnisotropy(),
+      ),
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -374,33 +386,26 @@ const SolarChaos = forwardRef(function SolarChaos(
       opacity: 1,
     });
     const flarePoints = new THREE.Points(flareGeo, flareMat);
-    group.add(flarePoints);
-
-    const flares = [];
-    for (let i = 0; i < FLARE_SLOTS; i++) {
-      flares.push({
-        alive: false,
-        t0: 0,
-        dur: 3.5,
-        ox: 0, oy: 0, oz: 0,
-        tx: 0, ty: 0, tz: 0,
-        magnitude: 1,
-        peak: 1.2,
-      });
-    }
+    sunG.add(flarePoints);
+    const flares = Array.from({ length: FLARE_SLOTS }, () => ({
+      alive: false,
+      t0: 0,
+      dur: 3500,
+      ox: 0, oy: 0, oz: 0,
+      tx: 0, ty: 0, tz: 0,
+      magnitude: 1,
+      peak: 1.2,
+    }));
     let lastSpawn = -1;
-    let nextSpawnGap = 4000;
+    let nextSpawnGap = 4500;
     const spawnFlare = (now) => {
       const slot = flares.find((f) => !f.alive);
       if (!slot) return;
-      // Random surface point as origin.
       const u = Math.random() * 2 - 1;
       const th = Math.random() * Math.PI * 2;
       const s = Math.sqrt(1 - u * u);
       const ox = s * Math.cos(th), oy = u, oz = s * Math.sin(th);
-      // Build a tangent perpendicular to origin.
       let ax = Math.random() - 0.5, ay = Math.random() - 0.5, az = Math.random() - 0.5;
-      // Gram-Schmidt: subtract origin component.
       const dot = ax * ox + ay * oy + az * oz;
       ax -= dot * ox; ay -= dot * oy; az -= dot * oz;
       const tl = Math.hypot(ax, ay, az) || 1;
@@ -413,17 +418,11 @@ const SolarChaos = forwardRef(function SolarChaos(
       slot.magnitude = 0.55 + Math.random() * 0.4;
       slot.peak = 1.18 + Math.random() * 0.3;
     };
-    // Hide all flare points initially (zero color = invisible with additive).
-    for (let i = 0; i < FLARE_SLOTS * PER_FLARE * 3; i++) {
-      flareCol[i] = 0;
-    }
-
-    const updateFlares = (now, igniteE) => {
-      const gated = igniteE > 0.55;
-      if (gated && (lastSpawn < 0 || now - lastSpawn > nextSpawnGap)) {
+    const updateFlares = (now, gateE) => {
+      if (gateE > 0.55 && (lastSpawn < 0 || now - lastSpawn > nextSpawnGap)) {
         spawnFlare(now);
         lastSpawn = now;
-        nextSpawnGap = 4000 + Math.random() * 2000;
+        nextSpawnGap = 4500 + Math.random() * 2000;
       }
       const headTint = [1.6, 1.3, 0.85];
       const tailTint = [1.4, 0.6, 0.18];
@@ -431,34 +430,28 @@ const SolarChaos = forwardRef(function SolarChaos(
         const f = flares[fi];
         const base = fi * PER_FLARE * 3;
         if (!f.alive) {
-          for (let p = 0; p < PER_FLARE * 3; p++) {
-            flareCol[base + p] = 0;
-          }
+          for (let p = 0; p < PER_FLARE * 3; p++) flareCol[base + p] = 0;
           continue;
         }
         const elapsed = now - f.t0;
         const lifeT = elapsed / f.dur;
         if (lifeT >= 1) {
           f.alive = false;
-          for (let p = 0; p < PER_FLARE * 3; p++) {
-            flareCol[base + p] = 0;
-          }
+          for (let p = 0; p < PER_FLARE * 3; p++) flareCol[base + p] = 0;
           continue;
         }
         for (let p = 0; p < PER_FLARE; p++) {
           const trail = p / (PER_FLARE - 1);
-          // Stretched trail offset → longer visible streak
           const tau = Math.max(0, lifeT - trail * 0.25);
           const a = Math.sin(Math.PI * tau);
           const rOut = 1 + 0.42 * a;
           const along = (a - trail * 0.03) * f.peak;
           const i3 = base + p * 3;
-          flarePos[i3]     = (f.ox * rOut + f.tx * along * f.magnitude) * Rs;
-          flarePos[i3 + 1] = (f.oy * rOut + f.ty * along * f.magnitude) * Rs;
-          flarePos[i3 + 2] = (f.oz * rOut + f.tz * along * f.magnitude) * Rs;
-          // Head bright + warm-white, tail fades to deep orange. Additive blending
-          // gives the streak its luminous head naturally.
-          const fade = (1 - trail) * Math.sin(Math.PI * tau) * Math.max(0, 1 - lifeT * 0.55) * igniteE;
+          flarePos[i3]     = (f.ox * rOut + f.tx * along * f.magnitude) * R;
+          flarePos[i3 + 1] = (f.oy * rOut + f.ty * along * f.magnitude) * R;
+          flarePos[i3 + 2] = (f.oz * rOut + f.tz * along * f.magnitude) * R;
+          const fade =
+            (1 - trail) * Math.sin(Math.PI * tau) * Math.max(0, 1 - lifeT * 0.55) * gateE;
           const mix = trail;
           flareCol[i3]     = (headTint[0] * (1 - mix) + tailTint[0] * mix) * fade;
           flareCol[i3 + 1] = (headTint[1] * (1 - mix) + tailTint[1] * mix) * fade;
@@ -469,125 +462,92 @@ const SolarChaos = forwardRef(function SolarChaos(
       flareGeo.attributes.color.needsUpdate = true;
     };
 
-    // ---------- pointer parallax ----------
-    const pointer = { tx: 0, ty: 0, px: 0, py: 0 };
-    const onPointer = (e) => {
-      pointer.tx = e.clientX / window.innerWidth - 0.5;
-      pointer.ty = e.clientY / window.innerHeight - 0.5;
+    // ---------- Interaction ----------
+    let tx = 0, ty = 0, px = 0, py = 0, vy = 0, drag = false, lx = 0;
+    const onPointerMove = (e) => {
+      tx = e.clientX / window.innerWidth - 0.5;
+      ty = e.clientY / window.innerHeight - 0.5;
+      if (drag) {
+        vy += (e.clientX - lx) * 0.0007;
+        lx = e.clientX;
+      }
     };
-    window.addEventListener("pointermove", onPointer);
+    const onPointerDown = (e) => {
+      drag = true;
+      lx = e.clientX;
+    };
+    const onPointerUp = () => {
+      drag = false;
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointerup", onPointerUp);
 
-    // ---------- resize ----------
-    const resize = () => {
+    const ro = new ResizeObserver(() => {
       const w = container.clientWidth;
       const h = container.clientHeight;
-      if (!w || !h) return;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      if (w < 900) {
-        group.position.set(0, 3.4, 0);
-        group.scale.setScalar(0.78);
-        uniforms.uSize.value = 4.0;
-      } else {
-        group.position.set(4.8, 0.6, 0);
-        group.scale.setScalar(1.0);
-        uniforms.uSize.value = 4.6;
-      }
-    };
-    const ro = new ResizeObserver(resize);
+    });
     ro.observe(container);
-    resize();
-
-    // ---------- autorun ----------
-    if (autoRun && !reduce) {
-      setTimeout(() => {
-        autoStartRef.current = performance.now();
-        targetRef.current = 1;
-      }, runDelay * 1000);
-    } else if (reduce) {
-      progressRef.current = 1;
-      targetRef.current = 1;
+    {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
     }
 
-    // ---------- loop ----------
+    // ---------- Animation loop ----------
     const clock = new THREE.Clock();
-    let raf;
-    let lastEmit = -1;
+    let progress = 0; // ignition progress (0 → 1) over ~3.5s
+    let raf = 0;
+    let visible = true;
+    let running = false;
     const lerp = (a, b, t) => a + (b - a) * t;
 
     const tick = () => {
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
+      progress = Math.min(progress + dt * (reduce ? 2.5 : 0.32), 1);
+      // Sun's ignition E follows particle progress with overlap so the plasma
+      // sphere fades up as particles fade out (cross-dissolve).
+      const E = Math.min(1, Math.max(0, (progress - 0.45) / 0.55));
 
-      let prog = progressRef.current;
-      const target = targetRef.current;
-      if (autoStartRef.current !== null) {
-        const elapsed = (performance.now() - autoStartRef.current) / 1000;
-        const k = Math.min(1, elapsed / runDuration);
-        // easeInOutCubic
-        const eased =
-          k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-        prog = eased;
-        progressRef.current = prog;
-        if (k >= 1) autoStartRef.current = null;
-      } else {
-        prog += (target - prog) * Math.min(dt * 4.5, 1);
-        progressRef.current = prog;
-      }
-      const e = Math.max(0, Math.min(1, prog));
+      sunU.uTime.value = t;
+      sunU.uIgn.value = E;
+      atmoU.uIgn.value = E;
+      corU.uTime.value = t;
+      corU.uIgn.value = E;
+      partU.uTime.value = t;
+      partU.uProgress.value = progress;
 
-      uniforms.uTime.value = t;
-      uniforms.uFront.value = e * 1.16;
+      corona.quaternion.copy(camera.quaternion);
+      sunG.rotation.y += dt * 0.02 + vy;
+      vy *= 0.93;
 
-      const pulse = 1 + Math.sin(t * 0.5) * 0.03;
-      const shimmer = 0.9 + 0.1 * Math.sin(t * 0.8);
-      coronaMat.opacity = Math.max(0, (e - 0.25) / 0.75) * 0.55 * shimmer;
-      corona.scale.setScalar(Rs * 3.0 * pulse);
-      coreMat.opacity =
-        Math.max(0, (e - 0.1) / 0.9) * 0.8 * (0.94 + 0.06 * Math.sin(t * 1.3));
-      core.scale.setScalar(Rs * 1.5 * pulse);
+      // Mouse parallax for the camera + monoliths
+      px = lerp(px, tx, 0.04);
+      py = lerp(py, ty, 0.04);
+      camera.position.x = lerp(camera.position.x, -px * 2.2, 0.05);
+      camera.position.y = lerp(camera.position.y, -py * 1.4, 0.05);
+      monoG.position.x = lerp(monoG.position.x, px * 1.1, 0.06);
+      camera.lookAt(mobile ? 0 : 0, 0, -1);
 
-      // Outer atmospheric halo — slow breathing, gates with ignition.
-      haloMat.opacity = Math.max(0, (e - 0.2) / 0.8) * 0.78 * (0.92 + 0.08 * Math.sin(t * 0.35));
-      halo.scale.setScalar(Rs * (6.2 + 0.35 * Math.sin(t * 0.25)));
-
-      // Twinkling background stars: gently modulate opacity via sin(t + phase).
-      // Cheap because we only animate the material's opacity, not per-vertex.
-      starMat.opacity = 0.55 + 0.32 * (0.5 + 0.5 * Math.sin(t * 0.4));
-
-      updateFlares(performance.now(), e);
-
-      pointer.px = lerp(pointer.px, pointer.tx, 0.035);
-      pointer.py = lerp(pointer.py, pointer.ty, 0.035);
-      group.rotation.y += dt * (reduce ? 0.012 : 0.026);
-      group.rotation.z = pointer.px * 0.05;
-      camera.position.x = pointer.px * 1.8;
-      camera.position.y = -pointer.py * 1.2;
-      // Look at world origin (not the group) so the group's x-offset
-      // genuinely shifts the sun toward the right side of the viewport.
-      camera.lookAt(0, 0, 0);
-
-      if (onProgressChange && Math.abs(e - lastEmit) > 0.01) {
-        lastEmit = e;
-        onProgressChange(e);
-      }
+      starMat.opacity = 0.55 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.4));
+      updateFlares(performance.now(), E);
 
       renderer.render(scene, camera);
+
       if (visible && !document.hidden) raf = requestAnimationFrame(tick);
       else running = false;
     };
-
-    // Pause RAF when the canvas leaves the viewport or the tab is hidden.
-    // Hero is screen-1 only — once scrolled past, the GPU work was pure waste.
-    let visible = true;
-    let running = false;
     const startTick = () => {
       if (running || !visible || document.hidden) return;
       running = true;
       raf = requestAnimationFrame(tick);
     };
-
     startTick();
 
     const io = new IntersectionObserver(
@@ -598,32 +558,39 @@ const SolarChaos = forwardRef(function SolarChaos(
       { rootMargin: "150px 0px" },
     );
     io.observe(container);
-
-    const onVis = () => {
-      if (!document.hidden) startTick();
-    };
+    const onVis = () => { if (!document.hidden) startTick(); };
     document.addEventListener("visibilitychange", onVis);
+
+    apiRef.current = {
+      setProgress: (p) => {
+        progress = Math.max(0, Math.min(1, p));
+      },
+      getProgress: () => progress,
+      replay: () => {
+        progress = 0;
+      },
+    };
 
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
       ro.disconnect();
-      geo.dispose();
-      mat.dispose();
-      flareGeo.dispose();
-      flareMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
-      haloMat.map.dispose();
-      haloMat.dispose();
-      coronaMat.map.dispose();
-      coreMat.map.dispose();
-      coronaMat.dispose();
-      coreMat.dispose();
+      partGeo.dispose(); partMat.dispose();
+      sunMesh.geometry.dispose(); sunMat.dispose();
+      atmo.geometry.dispose(); atmo.material.dispose();
+      corona.geometry.dispose(); corona.material.dispose();
+      starGeo.dispose(); starMat.dispose();
+      flareGeo.dispose(); flareMat.map.dispose(); flareMat.dispose();
+      monoG.traverse((o) => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+      });
       renderer.dispose();
-      if (canvas.parentNode === container) container.removeChild(canvas);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
   }, []);
 
@@ -631,11 +598,12 @@ const SolarChaos = forwardRef(function SolarChaos(
     <div
       ref={containerRef}
       data-testid="solar-chaos"
-      className={"relative w-full h-full " + className}
-      style={{ opacity }}
+      className="absolute inset-0 overflow-hidden"
       aria-hidden="true"
     />
   );
 });
+
+SolarChaos.displayName = "SolarChaos";
 
 export default SolarChaos;

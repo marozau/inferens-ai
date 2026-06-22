@@ -437,12 +437,13 @@ const ChaosToOrder = () => {
                 </div>
                 <h2
                   data-testid={`chaos-stage-${i}-quote`}
-                  className="font-display text-3xl md:text-5xl lg:text-6xl text-white leading-[1.05] tracking-tight text-balance"
+                  className="font-zodiak font-headline hero-headline-luxe text-balance text-[42px] md:text-[68px] lg:text-[80px] leading-[1.02] tracking-[-0.004em] text-[#F1EADD]"
+                  style={{ fontWeight: 400 }}
                 >
-                  <span className="italic text-zinc-200">
+                  <span className="italic text-[#F1EADD]/85">
                     {s.quote.split(" ").slice(0, -2).join(" ")}
                   </span>{" "}
-                  <span className="text-white">
+                  <span className="text-[#F1EADD]">
                     {s.quote.split(" ").slice(-2).join(" ")}
                   </span>
                 </h2>

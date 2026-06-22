@@ -73,7 +73,7 @@ const Profiles = () => {
               <span className="h-px flex-1 bg-gradient-to-r from-[#C9A86A] to-transparent" />
             </div>
             <h2
-              className="font-zodiak font-headline text-balance text-[44px] md:text-[68px] lg:text-[80px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
+              className="font-zodiak font-headline hero-headline-luxe text-balance text-[44px] md:text-[68px] lg:text-[80px] leading-[1.0] tracking-[-0.005em] text-[#F1EADD]"
               style={{ fontWeight: 400 }}
             >
               One codebase.<br />

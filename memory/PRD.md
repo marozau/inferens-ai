@@ -62,6 +62,10 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - **P3** — Replace any leftover stock imagery with custom-art-directed cinemagraphs.
 - **P3** — "Design Partner" tier card (still static).
 
+## Headline unification (2026-02-22)
+- Fixed the `ChaosToOrder` stage H2 — was using legacy `font-display text-white` (pure white, no chiseled depth). Replaced with the standard `font-zodiak font-headline hero-headline-luxe text-[#F1EADD]` stack so it matches the hero.
+- Applied `hero-headline-luxe` (em-based chiseled shade) to every major section H2: `SelfEvolution`, `MemoryLayers`, `Profiles`, `WorkflowTransform`, `ComplianceGrid`, `SixMonthVision`, `FinalCTA`. Headlines now read as a unified editorial system end-to-end.
+
 ## Mobile readability pass (2026-02-22)
 Anticipated and addressed three root causes of poor mobile legibility (a single text-shadow couldn't fight a full-viewport plasma sphere):
 - **Sun re-composed on mobile**: smaller (R 3.4 → 2.6), pushed up and back (Y 2.8 → 5.4, Z −1.6 → −3.8) so it crowns the top of the viewport like a rising celestial body and leaves a clean dark editorial zone below.

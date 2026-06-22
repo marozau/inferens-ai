@@ -62,6 +62,14 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - **P3** — Replace any leftover stock imagery with custom-art-directed cinemagraphs.
 - **P3** — "Design Partner" tier card (still static).
 
+## Mobile readability pass (2026-02-22)
+Anticipated and addressed three root causes of poor mobile legibility (a single text-shadow couldn't fight a full-viewport plasma sphere):
+- **Sun re-composed on mobile**: smaller (R 3.4 → 2.6), pushed up and back (Y 2.8 → 5.4, Z −1.6 → −3.8) so it crowns the top of the viewport like a rising celestial body and leaves a clean dark editorial zone below.
+- **Mobile scrim rebuilt**: a two-layer scrim (strong 70%-coverage linear + radial soft-edge from the top) replaces the old weak bottom fade, plus a dedicated localised wash over the header + eyebrow row.
+- **Headline halo strengthened on mobile**: extra two-layer dark halo (0/0 at 0.18em + 0.45em blur) added under `@media max-width: 767px` so glyphs burn through any residual sun bleed. Desktop keeps the lighter luxury stack.
+- **Subhead got a layered halo**: 1px contact + 12px bloom + 22px halo (was a single 16px blur) so body copy stays readable against any background.
+- **Eyebrow row got a three-layer halo** so the mono caps don't dissolve on the sun.
+
 ## Hero headline depth (2026-02-22)
 - Added a six-layer luxury text-shadow stack to the H1 in `Hero.jsx`: warm top highlight (1px) + close contact shadow + mid lift + deep drop + ambient halo. Makes the letters read as chiseled volume against both the dark void and the bright plasma sphere.
 - Added `paint-order: stroke fill` + a hairline 0.5px warm-dark stroke for crisper edge definition on bright surfaces.

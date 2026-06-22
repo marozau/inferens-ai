@@ -191,12 +191,14 @@ const SolarChaos = forwardRef((props, ref) => {
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
     camera.position.set(0, 0, 15);
 
-    // Sun anchor — slightly right on desktop, centred + top on mobile so the
-    // editorial column on the left stays clean.
+    // Sun anchor. Desktop: offset right so the editorial column on the left
+    // stays clean. Mobile: pushed UP and back so it crowns the top of the
+    // viewport and leaves a clean editorial zone below for the headline,
+    // subhead and CTAs (text-only on the sun is unreadable at small sizes).
     const SUNPOS = mobile
-      ? new THREE.Vector3(0.4, 2.8, -1.6)
+      ? new THREE.Vector3(0.0, 5.4, -3.8)
       : new THREE.Vector3(3.6, 0.4, -1.6);
-    const R = mobile ? 3.4 : 4.2;
+    const R = mobile ? 2.6 : 4.2;
 
     // ---------- SUN: procedural plasma sphere ----------
     const sunG = new THREE.Group();

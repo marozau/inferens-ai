@@ -99,17 +99,22 @@ html.has-custom-cursor * {
  *   4. mid drop
  *   5. deep ambient drop
  *   6. soft warm halo for legibility on the sun
+ *
+ * Mobile gets an additional deep dark halo so the glyphs always burn
+ * cleanly through any residual brightness from the sun above.
  */
 .hero-headline-luxe {
   text-shadow:
     0 0.01em 0 rgba(255, 238, 210, 0.20),
-    0 0.018em 0 rgba(0, 0, 0, 0.55),
-    0 0.035em 0.09em rgba(0, 0, 0, 0.55),
-    0 0.09em 0.20em rgba(0, 0, 0, 0.50),
-    0 0.17em 0.34em rgba(0, 0, 0, 0.38),
+    0 0.018em 0 rgba(0, 0, 0, 0.65),
+    0 0.035em 0.09em rgba(0, 0, 0, 0.65),
+    0 0.09em 0.20em rgba(0, 0, 0, 0.60),
+    0 0.17em 0.34em rgba(0, 0, 0, 0.48),
+    0 0 0.18em rgba(0, 0, 0, 0.55),
+    0 0 0.45em rgba(0, 0, 0, 0.50),
     0 0 0.30em rgba(18, 8, 0, 0.42);
   paint-order: stroke fill;
-  -webkit-text-stroke: 0.35px rgba(20, 12, 4, 0.30);
+  -webkit-text-stroke: 0.35px rgba(20, 12, 4, 0.32);
 }
 
 /* Slightly stronger stroke on larger viewports for sharper edge against
@@ -117,6 +122,13 @@ html.has-custom-cursor * {
 @media (min-width: 768px) {
   .hero-headline-luxe {
     -webkit-text-stroke: 0.5px rgba(20, 12, 4, 0.34);
+    text-shadow:
+      0 0.01em 0 rgba(255, 238, 210, 0.20),
+      0 0.018em 0 rgba(0, 0, 0, 0.55),
+      0 0.035em 0.09em rgba(0, 0, 0, 0.55),
+      0 0.09em 0.20em rgba(0, 0, 0, 0.50),
+      0 0.17em 0.34em rgba(0, 0, 0, 0.38),
+      0 0 0.30em rgba(18, 8, 0, 0.42);
   }
 }
 @media (min-width: 1024px) {

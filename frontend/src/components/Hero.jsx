@@ -54,12 +54,30 @@ const Hero = () => {
               "linear-gradient(100deg, rgba(5,4,2,0.92) 0%, rgba(5,4,2,0.78) 28%, rgba(5,4,2,0.32) 50%, rgba(5,4,2,0) 70%)",
           }}
         />
-        {/* mobile scrim */}
+        {/* mobile scrim — sun crowns the top, this guarantees an editorial
+            dark zone for the H1, subhead and CTAs below. Two stacked
+            gradients: a strong bottom-up fade + a radial vignette that
+            softens the sun's lower edge into the dark space without ever
+            letting bright plasma sit directly under copy. */}
         <div
           className="absolute inset-0 md:hidden"
           style={{
+            background: [
+              // Strong bottom 70% darkening (text zone)
+              "linear-gradient(180deg, rgba(5,4,2,0) 0%, rgba(5,4,2,0) 22%, rgba(5,4,2,0.70) 38%, rgba(5,4,2,0.94) 60%, rgba(5,4,2,0.98) 100%)",
+              // Radial soft-edge to feather the sun's lower hemisphere
+              "radial-gradient(120% 70% at 50% -10%, rgba(5,4,2,0) 38%, rgba(5,4,2,0.55) 70%, rgba(5,4,2,0.92) 100%)",
+            ].join(", "),
+          }}
+        />
+        {/* Localised wash directly behind the eyebrow row + header logo so
+            the monospaced caps read cleanly even when the sun's lower limb
+            kisses them. */}
+        <div
+          className="absolute inset-x-0 top-0 h-44 md:hidden"
+          style={{
             background:
-              "linear-gradient(0deg, rgba(6,4,2,0.94) 0%, rgba(6,4,2,0.55) 38%, rgba(6,4,2,0) 70%)",
+              "linear-gradient(180deg, rgba(5,4,2,0.88) 0%, rgba(5,4,2,0.65) 32%, rgba(5,4,2,0.30) 70%, rgba(5,4,2,0) 100%)",
           }}
         />
         {/* top fade for navbar */}
@@ -83,6 +101,10 @@ const Hero = () => {
           <span
             className="font-mono text-[11px] tracking-[0.34em] uppercase text-[#C9A86A]"
             data-testid="hero-eyebrow"
+            style={{
+              textShadow:
+                "0 1px 1px rgba(0,0,0,0.85), 0 0 10px rgba(0,0,0,0.7), 0 0 22px rgba(0,0,0,0.55)",
+            }}
           >
             v0.4 · Agentic OS for regulated operations
           </span>
@@ -146,7 +168,12 @@ const Hero = () => {
               }}
               className="mt-12 max-w-2xl text-[15px] md:text-[17px] leading-[1.65] text-[#C2B9A6] font-switzer"
               style={{
-                textShadow: "0 1px 16px rgba(0,0,0,0.7)",
+                // Layered halo so the body reads against any sun bleed-through
+                textShadow: [
+                  "0 1px 2px rgba(0,0,0,0.85)",
+                  "0 2px 12px rgba(0,0,0,0.75)",
+                  "0 0 22px rgba(0,0,0,0.6)",
+                ].join(", "),
               }}
             >
               Inferens is an agentic platform that{" "}

@@ -62,8 +62,15 @@ Build a landing page: emergent competitor but for operational processes. Agentic
 - **P3** — Replace any leftover stock imagery with custom-art-directed cinemagraphs.
 - **P3** — "Design Partner" tier card (still static).
 
+## Hero refinement (2026-02-22)
+- Removed atmosphere/halo shell and corona streamer plane from `SolarChaos.jsx`.
+- Removed solar flare arcs (the moving "protuberants").
+- Restored the original chaos→sun coalescence intro: ~10k volumetric particles with a radial wavefront (`uFront`) sweeping outward, dust→hot temperature gradient.
+- Cross-dissolve: particles fade in the last 22% as the procedural plasma sphere ignites (`uIgn`).
+- Hero canvas `pointer-events:none` so CTAs underneath stay clickable.
+
 ## Next Action Items
-- User verification of the new viz panels in-context.
+- User verification of the new hero intro + sun (no halo, no flares).
 - Optional polish: tune scene scales/cameras per panel after seeing them at full scroll.
 
 ## Notes for Future Agents

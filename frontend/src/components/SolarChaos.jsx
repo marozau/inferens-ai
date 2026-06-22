@@ -4,15 +4,15 @@ import * as THREE from "three";
 /**
  * SolarChaos — cinematic Three.js Hero scene.
  *
- * Stage 1 (ignition): ~6k chaos particles spiral inward and coalesce toward
- * the sun's surface, fading out as their target is reached.
- * Stage 2 (sustained): a procedural plasma sphere (simplex-noise FBM in the
- * fragment shader) sustains the sun forever — convecting surface, sun-spots,
- * bright flares, chromosphere rim, ACES tonemapping, sRGB output.
- * Plus: additive atmosphere shell, billboarded corona streamers, foreground
- * monolithic blades letting the sun light bleed past, ambient deep-space
- * dust, occasional solar flare arcs (≈ every 5–7s), gentle camera parallax
- * with the cursor, and drag-to-orbit interaction.
+ * Stage 1 (ignition): ~10k volumetric chaos particles sweep inward and
+ * snap onto a solar body via a radial wavefront (uFront). Behind the
+ * wavefront, particles snap into a volumetric sphere with a white-gold
+ * core → orange limb temperature gradient.
+ *
+ * Stage 2 (sustained): a procedural plasma sphere (simplex-noise FBM in
+ * the fragment shader) fades up beneath the particles as their ignition
+ * completes, then sustains the sun forever — convecting surface, sun-spots,
+ * bright limb flares, ACES tonemapping, sRGB output.
  *
  * RAF self-pauses when the canvas leaves the viewport or the tab is hidden.
  */
@@ -44,61 +44,80 @@ const NOISE = /* glsl */ `
   float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 `;
 
-// ---------- chaos-particle ignition shaders ----------
+// ---------- Volumetric particle ignition (chaos → sun-shaped wavefront) ----------
 const PARTICLE_VERT = /* glsl */ `
-  attribute vec3 aTarget;
   attribute vec3 aChaos;
+  attribute float aDist;
+  attribute vec3 aDust;
+  attribute vec3 aHot;
   attribute float aRand;
-  uniform float uProgress;
+  attribute float aScale;
+  uniform float uFront;
   uniform float uTime;
   uniform float uSize;
+  uniform float uDpr;
+  uniform float uFade;
+  varying vec3 vColor;
   varying float vA;
-  void main() {
-    vec3 chaos = aChaos;
-    chaos.x += sin(chaos.y * 0.4 + uTime * 0.5 + aRand * 13.0) * 1.6;
-    chaos.y += cos(chaos.z * 0.4 + uTime * 0.45 + aRand * 9.0) * 1.6;
-    chaos.z += sin(chaos.x * 0.4 + uTime * 0.55 + aRand * 7.0) * 1.6;
-    float e = clamp(uProgress, 0.0, 1.0);
-    e = e < 0.5 ? 4.0 * e * e * e : 1.0 - pow(-2.0 * e + 2.0, 3.0) / 2.0;
-    vec3 pos = mix(chaos, aTarget, e);
+  void main(){
+    float band = 0.16;
+    float c = smoothstep(uFront + band, uFront - band, aDist);
+    vec3 ch = aChaos;
+    float t = uTime;
+    ch.x += sin(ch.y * 0.45 + t * 0.50 + aRand * 20.0) * 2.2;
+    ch.y += cos(ch.z * 0.45 + t * 0.44 + aRand * 14.0) * 2.2;
+    ch.z += sin(ch.x * 0.45 + t * 0.55 + aRand * 17.0) * 2.2;
+    vec3 pos = mix(ch, position, c);
+    // Living surface — two-octave convection that keeps roiling once ignited
+    vec3 conv = vec3(
+      sin(t * 0.70 + position.y * 1.7 + aRand * 10.0),
+      sin(t * 0.62 + position.z * 1.7 + aRand * 7.0),
+      sin(t * 0.55 + position.x * 1.7 + aRand * 5.0)
+    );
+    conv += 0.5 * vec3(
+      sin(t * 1.40 + position.z * 3.2 + aRand * 18.0),
+      sin(t * 1.20 + position.x * 3.2 + aRand * 12.0),
+      sin(t * 1.05 + position.y * 3.2 + aRand * 9.0)
+    );
+    pos += conv * 0.13 * c;
+    pos *= 1.0 + sin(t * 0.45 + aRand * 6.28) * 0.024 * c;
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * (180.0 / -mv.z);
-    // fade in 0→0.5 then out 0.7→1
-    vA = smoothstep(0.0, 0.55, e) * (1.0 - smoothstep(0.7, 1.0, e));
+    gl_PointSize = uSize * aScale * uDpr * (300.0 / -mv.z);
+    float edge = c * (1.0 - c) * 4.0;
+    float flick = 0.80 + 0.20 * sin(t * 2.3 + aRand * 40.0);
+    vColor = mix(aDust, aHot, c) + vec3(1.0, 0.95, 0.78) * edge * 0.5;
+    vA = (mix(0.16, 0.9, c) * mix(1.0, flick, c) + edge * 0.4) * uFade;
   }
 `;
 const PARTICLE_FRAG = /* glsl */ `
+  varying vec3 vColor;
   varying float vA;
   void main(){
     float d = length(gl_PointCoord - 0.5);
-    float a = exp(-d * d * 10.0);
-    vec3 col = mix(vec3(0.55, 0.42, 0.22), vec3(1.0, 0.78, 0.38), vA);
-    gl_FragColor = vec4(col, a * vA * 0.9);
+    float a = exp(-d * d * 7.5);
+    gl_FragColor = vec4(vColor, a * vA * 0.82);
   }
 `;
 
-// ---------- canvas radial texture helper (used for sprite-based stars, flares) ----------
-function radialTex(stops, anisotropy) {
-  const SIZE = 256;
-  const c = document.createElement("canvas");
-  c.width = c.height = SIZE;
-  const x = c.getContext("2d");
-  const half = SIZE / 2;
-  const grd = x.createRadialGradient(half, half, 0, half, half, half);
-  stops.forEach(([off, col]) => grd.addColorStop(off, col));
-  x.fillStyle = grd;
-  x.fillRect(0, 0, SIZE, SIZE);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = true;
-  if (anisotropy) tex.anisotropy = anisotropy;
-  return tex;
-}
+// helpers
+const mix3 = (a, b, t) => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
+const smooth01 = (a, b, x) => {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+};
 
 const SolarChaos = forwardRef((props, ref) => {
+  const {
+    autoRun = true,
+    initialProgress = 0,
+    runDelay = 0.6,
+    runDuration = 7.4,
+  } = props || {};
   const containerRef = useRef(null);
   const apiRef = useRef({});
 
@@ -125,7 +144,7 @@ const SolarChaos = forwardRef((props, ref) => {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping; // ACES applied in-shader
     const canvas = renderer.domElement;
-    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:2;";
+    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;";
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
@@ -198,100 +217,49 @@ const SolarChaos = forwardRef((props, ref) => {
     );
     sunG.add(sunMesh);
 
-    // ---------- Atmosphere rim shell ----------
-    const atmoU = { uIgn: { value: 0 } };
-    const atmo = new THREE.Mesh(
-      new THREE.SphereGeometry(R * 1.12, 64, 64),
-      new THREE.ShaderMaterial({
-        uniforms: atmoU,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        side: THREE.FrontSide,
-        vertexShader: /* glsl */ `
-          varying vec3 vN; varying vec3 vW;
-          void main(){
-            vN = normalize(mat3(modelMatrix) * normal);
-            vec4 wp = modelMatrix * vec4(position,1.0);
-            vW = wp.xyz;
-            gl_Position = projectionMatrix * viewMatrix * wp;
-          }
-        `,
-        fragmentShader: /* glsl */ `
-          uniform float uIgn;
-          varying vec3 vN; varying vec3 vW;
-          void main(){
-            vec3 V = normalize(cameraPosition - vW);
-            float f = pow(1.0 - max(dot(vN, V), 0.0), 3.0);
-            vec3 col = vec3(1.0, 0.55, 0.2) * f * 1.6 * uIgn;
-            gl_FragColor = vec4(col, f);
-          }
-        `,
-      }),
-    );
-    sunG.add(atmo);
+    // ---------- Volumetric chaos→sun particles (Stage-1 ignition) ----------
+    const PCOUNT = mobile ? 5500 : 10000;
+    const position = new Float32Array(PCOUNT * 3);
+    const aChaos = new Float32Array(PCOUNT * 3);
+    const aDist = new Float32Array(PCOUNT);
+    const aDust = new Float32Array(PCOUNT * 3);
+    const aHot = new Float32Array(PCOUNT * 3);
+    const aRand = new Float32Array(PCOUNT);
+    const aScale = new Float32Array(PCOUNT);
 
-    // ---------- Corona streamers (billboard, procedural) ----------
-    const corU = { uTime: { value: 0 }, uIgn: { value: 0 } };
-    const corona = new THREE.Mesh(
-      new THREE.PlaneGeometry(R * 7, R * 7),
-      new THREE.ShaderMaterial({
-        uniforms: corU,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        vertexShader: /* glsl */ `
-          varying vec2 vUv;
-          void main(){
-            vUv = uv;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
-          }
-        `,
-        fragmentShader:
-          OCT +
-          NOISE +
-          /* glsl */ `
-          uniform float uTime, uIgn;
-          varying vec2 vUv;
-          void main(){
-            vec2 d = vUv - 0.5;
-            float r = length(d) * 2.0;
-            if (r > 1.0) discard;
-            float ang = atan(d.y, d.x);
-            float ray = fbm(vec3(cos(ang) * 2.2, sin(ang) * 2.2, r * 1.6 - uTime * 0.12)) * 0.5 + 0.5;
-            float glow = pow(clamp(1.0 - r, 0.0, 1.0), 2.4);
-            float rim = smoothstep(0.30, 0.62, r);
-            float c = glow * mix(0.35, 1.0, ray) * rim;
-            vec3 col = mix(vec3(1.0, 0.55, 0.2), vec3(1.0, 0.8, 0.45), ray) * c * 1.7 * uIgn;
-            col = aces(col);
-            col += (hash21(gl_FragCoord.xy) - 0.5) * 0.008;
-            gl_FragColor = vec4(col, c);
-          }
-        `,
-      }),
-    );
-    corona.position.copy(SUNPOS);
-    scene.add(corona);
+    const coreCol = [1.0, 0.95, 0.74];
+    const bodyCol = [1.0, 0.74, 0.3];
+    const limbCol = [1.0, 0.4, 0.12];
 
-    // ---------- Dark monoliths removed — the new shader sun is dramatic
-    // enough on its own; the monoliths were occluding it on wide viewports. ----------
-    const monoG = new THREE.Group();
-
-    // ---------- Particle ignition (Stage-1 chaos → coalesce) ----------
-    const PCOUNT = mobile ? 3500 : 6500;
-    const targets = new Float32Array(PCOUNT * 3);
-    const chaos = new Float32Array(PCOUNT * 3);
-    const rands = new Float32Array(PCOUNT);
-    for (let i = 0; i < PCOUNT; i++) {
-      // Target = random point on sun surface (with slight outward bias for limb feel)
+    for (let n = 0; n < PCOUNT; n++) {
+      // Even direction on the sphere
       const u = Math.random() * 2 - 1;
       const th = Math.random() * Math.PI * 2;
       const s = Math.sqrt(1 - u * u);
-      const tr = R * (1.0 + Math.random() * 0.03);
-      targets[i * 3] = SUNPOS.x + s * Math.cos(th) * tr;
-      targets[i * 3 + 1] = SUNPOS.y + u * tr;
-      targets[i * 3 + 2] = SUNPOS.z + s * Math.sin(th) * tr;
-      // Chaos origin — in a wide cloud around the camera
+      const dx = s * Math.cos(th);
+      const dy = u;
+      const dz = s * Math.sin(th);
+      // Bias outward — defined limb, bright core via accumulation
+      const r = R * Math.pow(Math.random(), 0.42);
+      // Target position (in sun-group local space, so sunG.position handles offset)
+      position[n * 3] = dx * r;
+      position[n * 3 + 1] = dy * r;
+      position[n * 3 + 2] = dz * r;
+      const tt = r / R;
+      aDist[n] = tt;
+      // Temperature gradient: white-gold core → gold body → orange limb
+      const hot =
+        tt < 0.5
+          ? mix3(coreCol, bodyCol, smooth01(0.0, 0.5, tt))
+          : mix3(bodyCol, limbCol, smooth01(0.5, 1.0, tt));
+      aHot[n * 3] = hot[0];
+      aHot[n * 3 + 1] = hot[1];
+      aHot[n * 3 + 2] = hot[2];
+      // Dim pre-ignition dust colour
+      aDust[n * 3] = 0.42;
+      aDust[n * 3 + 1] = 0.27;
+      aDust[n * 3 + 2] = 0.14;
+      // Chaotic origin point — wide cloud (in sun-group local space)
       let cx, cy, cz, qq;
       do {
         cx = Math.random() * 2 - 1;
@@ -299,21 +267,28 @@ const SolarChaos = forwardRef((props, ref) => {
         cz = Math.random() * 2 - 1;
         qq = cx * cx + cy * cy + cz * cz;
       } while (qq > 1);
-      const sp = 8 + Math.random() * 7;
-      chaos[i * 3] = cx * sp + SUNPOS.x;
-      chaos[i * 3 + 1] = cy * sp + SUNPOS.y;
-      chaos[i * 3 + 2] = cz * sp + SUNPOS.z;
-      rands[i] = Math.random();
+      const sp = 9 + Math.pow(Math.random(), 0.6) * 5.5;
+      aChaos[n * 3] = cx * sp;
+      aChaos[n * 3 + 1] = cy * sp * 0.72;
+      aChaos[n * 3 + 2] = cz * sp;
+      aRand[n] = Math.random();
+      aScale[n] = 0.42 + Math.pow(Math.random(), 3) * 1.7;
     }
+
     const partGeo = new THREE.BufferGeometry();
-    partGeo.setAttribute("position", new THREE.BufferAttribute(targets, 3));
-    partGeo.setAttribute("aTarget", new THREE.BufferAttribute(targets, 3));
-    partGeo.setAttribute("aChaos", new THREE.BufferAttribute(chaos, 3));
-    partGeo.setAttribute("aRand", new THREE.BufferAttribute(rands, 1));
+    partGeo.setAttribute("position", new THREE.BufferAttribute(position, 3));
+    partGeo.setAttribute("aChaos", new THREE.BufferAttribute(aChaos, 3));
+    partGeo.setAttribute("aDist", new THREE.BufferAttribute(aDist, 1));
+    partGeo.setAttribute("aDust", new THREE.BufferAttribute(aDust, 3));
+    partGeo.setAttribute("aHot", new THREE.BufferAttribute(aHot, 3));
+    partGeo.setAttribute("aRand", new THREE.BufferAttribute(aRand, 1));
+    partGeo.setAttribute("aScale", new THREE.BufferAttribute(aScale, 1));
     const partU = {
-      uProgress: { value: 0 },
+      uFront: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: mobile ? 3.4 : 4.4 },
+      uSize: { value: mobile ? 3.4 : 4.2 },
+      uDpr: { value: dpr },
+      uFade: { value: 1 },
     };
     const partMat = new THREE.ShaderMaterial({
       uniforms: partU,
@@ -324,9 +299,9 @@ const SolarChaos = forwardRef((props, ref) => {
       blending: THREE.AdditiveBlending,
     });
     const particles = new THREE.Points(partGeo, partMat);
-    scene.add(particles);
+    sunG.add(particles);
 
-    // ---------- Ambient deep-space dust (380 background stars) ----------
+    // ---------- Ambient deep-space dust (background stars) ----------
     const STAR_COUNT = mobile ? 220 : 380;
     const starPos = new Float32Array(STAR_COUNT * 3);
     const starCol = new Float32Array(STAR_COUNT * 3);
@@ -360,109 +335,7 @@ const SolarChaos = forwardRef((props, ref) => {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // ---------- Solar flare arcs (1-2 active, soft sprite trail) ----------
-    const FLARE_SLOTS = 3;
-    const PER_FLARE = 56;
-    const flarePos = new Float32Array(FLARE_SLOTS * PER_FLARE * 3);
-    const flareCol = new Float32Array(FLARE_SLOTS * PER_FLARE * 3);
-    const flareGeo = new THREE.BufferGeometry();
-    flareGeo.setAttribute("position", new THREE.BufferAttribute(flarePos, 3));
-    flareGeo.setAttribute("color", new THREE.BufferAttribute(flareCol, 3));
-    const flareMat = new THREE.PointsMaterial({
-      size: 0.42,
-      vertexColors: true,
-      map: radialTex(
-        [
-          [0, "rgba(255,240,200,1)"],
-          [0.45, "rgba(255,170,80,0.45)"],
-          [1, "rgba(255,120,40,0)"],
-        ],
-        renderer.capabilities.getMaxAnisotropy(),
-      ),
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      sizeAttenuation: true,
-      opacity: 1,
-    });
-    const flarePoints = new THREE.Points(flareGeo, flareMat);
-    sunG.add(flarePoints);
-    const flares = Array.from({ length: FLARE_SLOTS }, () => ({
-      alive: false,
-      t0: 0,
-      dur: 3500,
-      ox: 0, oy: 0, oz: 0,
-      tx: 0, ty: 0, tz: 0,
-      magnitude: 1,
-      peak: 1.2,
-    }));
-    let lastSpawn = -1;
-    let nextSpawnGap = 4500;
-    const spawnFlare = (now) => {
-      const slot = flares.find((f) => !f.alive);
-      if (!slot) return;
-      const u = Math.random() * 2 - 1;
-      const th = Math.random() * Math.PI * 2;
-      const s = Math.sqrt(1 - u * u);
-      const ox = s * Math.cos(th), oy = u, oz = s * Math.sin(th);
-      let ax = Math.random() - 0.5, ay = Math.random() - 0.5, az = Math.random() - 0.5;
-      const dot = ax * ox + ay * oy + az * oz;
-      ax -= dot * ox; ay -= dot * oy; az -= dot * oz;
-      const tl = Math.hypot(ax, ay, az) || 1;
-      ax /= tl; ay /= tl; az /= tl;
-      slot.alive = true;
-      slot.t0 = now;
-      slot.dur = 3200 + Math.random() * 1500;
-      slot.ox = ox; slot.oy = oy; slot.oz = oz;
-      slot.tx = ax; slot.ty = ay; slot.tz = az;
-      slot.magnitude = 0.55 + Math.random() * 0.4;
-      slot.peak = 1.18 + Math.random() * 0.3;
-    };
-    const updateFlares = (now, gateE) => {
-      if (gateE > 0.55 && (lastSpawn < 0 || now - lastSpawn > nextSpawnGap)) {
-        spawnFlare(now);
-        lastSpawn = now;
-        nextSpawnGap = 4500 + Math.random() * 2000;
-      }
-      const headTint = [1.6, 1.3, 0.85];
-      const tailTint = [1.4, 0.6, 0.18];
-      for (let fi = 0; fi < FLARE_SLOTS; fi++) {
-        const f = flares[fi];
-        const base = fi * PER_FLARE * 3;
-        if (!f.alive) {
-          for (let p = 0; p < PER_FLARE * 3; p++) flareCol[base + p] = 0;
-          continue;
-        }
-        const elapsed = now - f.t0;
-        const lifeT = elapsed / f.dur;
-        if (lifeT >= 1) {
-          f.alive = false;
-          for (let p = 0; p < PER_FLARE * 3; p++) flareCol[base + p] = 0;
-          continue;
-        }
-        for (let p = 0; p < PER_FLARE; p++) {
-          const trail = p / (PER_FLARE - 1);
-          const tau = Math.max(0, lifeT - trail * 0.25);
-          const a = Math.sin(Math.PI * tau);
-          const rOut = 1 + 0.42 * a;
-          const along = (a - trail * 0.03) * f.peak;
-          const i3 = base + p * 3;
-          flarePos[i3]     = (f.ox * rOut + f.tx * along * f.magnitude) * R;
-          flarePos[i3 + 1] = (f.oy * rOut + f.ty * along * f.magnitude) * R;
-          flarePos[i3 + 2] = (f.oz * rOut + f.tz * along * f.magnitude) * R;
-          const fade =
-            (1 - trail) * Math.sin(Math.PI * tau) * Math.max(0, 1 - lifeT * 0.55) * gateE;
-          const mix = trail;
-          flareCol[i3]     = (headTint[0] * (1 - mix) + tailTint[0] * mix) * fade;
-          flareCol[i3 + 1] = (headTint[1] * (1 - mix) + tailTint[1] * mix) * fade;
-          flareCol[i3 + 2] = (headTint[2] * (1 - mix) + tailTint[2] * mix) * fade;
-        }
-      }
-      flareGeo.attributes.position.needsUpdate = true;
-      flareGeo.attributes.color.needsUpdate = true;
-    };
-
-    // ---------- Interaction ----------
+    // ---------- Interaction (parallax + drag-to-orbit) ----------
     let tx = 0, ty = 0, px = 0, py = 0, vy = 0, drag = false, lx = 0;
     const onPointerMove = (e) => {
       tx = e.clientX / window.innerWidth - 0.5;
@@ -501,7 +374,18 @@ const SolarChaos = forwardRef((props, ref) => {
 
     // ---------- Animation loop ----------
     const clock = new THREE.Clock();
-    let progress = 0; // ignition progress (0 → 1) over ~3.5s
+    let progress = initialProgress; // ignition progress (0 → 1)
+    let target = initialProgress;
+    let autoStart = null;
+    if (autoRun && !reduce) {
+      setTimeout(() => {
+        autoStart = performance.now();
+        target = 1;
+      }, runDelay * 1000);
+    } else if (reduce) {
+      progress = 1;
+      target = 1;
+    }
     let raf = 0;
     let visible = true;
     let running = false;
@@ -510,33 +394,41 @@ const SolarChaos = forwardRef((props, ref) => {
     const tick = () => {
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
-      progress = Math.min(progress + dt * (reduce ? 2.5 : 0.32), 1);
-      // Sun's ignition E follows particle progress with overlap so the plasma
-      // sphere fades up as particles fade out (cross-dissolve).
-      const E = Math.min(1, Math.max(0, (progress - 0.45) / 0.55));
 
+      if (autoStart !== null) {
+        const elapsed = (performance.now() - autoStart) / 1000;
+        const k = Math.min(1, elapsed / runDuration);
+        // easeInOutCubic
+        progress = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        if (k >= 1) autoStart = null;
+      } else {
+        progress += (target - progress) * Math.min(dt * 4.5, 1);
+      }
+      const e = Math.max(0, Math.min(1, progress));
+
+      // Particle wavefront drives the ignition look (0 → 1.16 to fully sweep).
+      partU.uTime.value = t;
+      partU.uFront.value = e * 1.16;
+      // Particles fade out in the last 25% so the plasma sphere takes over.
+      partU.uFade.value = 1.0 - Math.max(0, (e - 0.78) / 0.22);
+
+      // Plasma sphere ignites once the wavefront has finished forming the
+      // body (cross-dissolve with particles).
+      const E = Math.min(1, Math.max(0, (e - 0.55) / 0.45));
       sunU.uTime.value = t;
       sunU.uIgn.value = E;
-      atmoU.uIgn.value = E;
-      corU.uTime.value = t;
-      corU.uIgn.value = E;
-      partU.uTime.value = t;
-      partU.uProgress.value = progress;
 
-      corona.quaternion.copy(camera.quaternion);
       sunG.rotation.y += dt * 0.02 + vy;
       vy *= 0.93;
 
-      // Mouse parallax for the camera + monoliths
+      // Mouse parallax for the camera
       px = lerp(px, tx, 0.04);
       py = lerp(py, ty, 0.04);
       camera.position.x = lerp(camera.position.x, -px * 2.2, 0.05);
       camera.position.y = lerp(camera.position.y, -py * 1.4, 0.05);
-      monoG.position.x = lerp(monoG.position.x, px * 1.1, 0.06);
-      camera.lookAt(mobile ? 0 : 0, 0, -1);
+      camera.lookAt(0, 0, -1);
 
       starMat.opacity = 0.55 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.4));
-      updateFlares(performance.now(), E);
 
       renderer.render(scene, camera);
 
@@ -563,11 +455,14 @@ const SolarChaos = forwardRef((props, ref) => {
 
     apiRef.current = {
       setProgress: (p) => {
-        progress = Math.max(0, Math.min(1, p));
+        target = Math.max(0, Math.min(1, p));
+        autoStart = null;
       },
       getProgress: () => progress,
       replay: () => {
         progress = 0;
+        target = 1;
+        autoStart = performance.now();
       },
     };
 
@@ -581,14 +476,7 @@ const SolarChaos = forwardRef((props, ref) => {
       ro.disconnect();
       partGeo.dispose(); partMat.dispose();
       sunMesh.geometry.dispose(); sunMat.dispose();
-      atmo.geometry.dispose(); atmo.material.dispose();
-      corona.geometry.dispose(); corona.material.dispose();
       starGeo.dispose(); starMat.dispose();
-      flareGeo.dispose(); flareMat.map.dispose(); flareMat.dispose();
-      monoG.traverse((o) => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) o.material.dispose();
-      });
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };

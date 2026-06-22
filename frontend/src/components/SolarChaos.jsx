@@ -278,6 +278,64 @@ const SolarChaos = forwardRef(function SolarChaos(
     const core = new THREE.Sprite(coreMat);
     group.add(core);
 
+    // ---------- outer atmospheric halo (gives volumetric depth) ----------
+    const haloMat = new THREE.SpriteMaterial({
+      map: radialTex([
+        [0, "rgba(255,180,90,0.18)"],
+        [0.18, "rgba(255,140,60,0.10)"],
+        [0.5, "rgba(255,100,40,0.04)"],
+        [1, "rgba(255,90,30,0)"],
+      ]),
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const halo = new THREE.Sprite(haloMat);
+    halo.scale.setScalar(Rs * 6.5);
+    group.add(halo);
+
+    // ---------- ambient deep-space dust (depth + life in the dark side) ----------
+    const STAR_COUNT = 380;
+    const starPos = new Float32Array(STAR_COUNT * 3);
+    const starCol = new Float32Array(STAR_COUNT * 3);
+    const starPhase = new Float32Array(STAR_COUNT);
+    for (let i = 0; i < STAR_COUNT; i++) {
+      // Distribute on a sphere shell well behind/around the sun, biased away from
+      // direct line of sight so they read as background.
+      const u = Math.random() * 2 - 1;
+      const th = Math.random() * Math.PI * 2;
+      const s = Math.sqrt(1 - u * u);
+      const r = 18 + Math.random() * 22;
+      starPos[i * 3]     = s * Math.cos(th) * r;
+      starPos[i * 3 + 1] = u * r * 0.7;
+      starPos[i * 3 + 2] = s * Math.sin(th) * r - 12;
+      // Cool palette to contrast the warm sun
+      const warm = Math.random() < 0.25;
+      const base = warm ? [1.0, 0.78, 0.45] : [0.78, 0.82, 0.95];
+      const mag = 0.4 + Math.random() * 0.6;
+      starCol[i * 3]     = base[0] * mag;
+      starCol[i * 3 + 1] = base[1] * mag;
+      starCol[i * 3 + 2] = base[2] * mag;
+      starPhase[i] = Math.random() * Math.PI * 2;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute("color", new THREE.BufferAttribute(starCol, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 0.13,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+      opacity: 0.85,
+    });
+    const stars = new THREE.Points(starGeo, starMat);
+    // Attach to the parent SCENE (not the rotating group) so they read as
+    // fixed background dust regardless of sun rotation.
+    scene.add(stars);
+
     // ---------- solar flares (1–2 active at once, lifetime ~3.5s) ----------
     const FLARE_SLOTS = 3;
     const PER_FLARE = 64;
@@ -475,6 +533,14 @@ const SolarChaos = forwardRef(function SolarChaos(
         Math.max(0, (e - 0.1) / 0.9) * 0.8 * (0.94 + 0.06 * Math.sin(t * 1.3));
       core.scale.setScalar(Rs * 1.5 * pulse);
 
+      // Outer atmospheric halo — slow breathing, gates with ignition.
+      haloMat.opacity = Math.max(0, (e - 0.2) / 0.8) * 0.78 * (0.92 + 0.08 * Math.sin(t * 0.35));
+      halo.scale.setScalar(Rs * (6.2 + 0.35 * Math.sin(t * 0.25)));
+
+      // Twinkling background stars: gently modulate opacity via sin(t + phase).
+      // Cheap because we only animate the material's opacity, not per-vertex.
+      starMat.opacity = 0.55 + 0.32 * (0.5 + 0.5 * Math.sin(t * 0.4));
+
       updateFlares(performance.now(), e);
 
       pointer.px = lerp(pointer.px, pointer.tx, 0.035);
@@ -505,6 +571,10 @@ const SolarChaos = forwardRef(function SolarChaos(
       mat.dispose();
       flareGeo.dispose();
       flareMat.dispose();
+      starGeo.dispose();
+      starMat.dispose();
+      haloMat.map.dispose();
+      haloMat.dispose();
       coronaMat.map.dispose();
       coreMat.map.dispose();
       coronaMat.dispose();
